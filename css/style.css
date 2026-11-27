@@ -1125,6 +1125,7 @@ html, body {
 .domain-svg-host svg {
   display: block;
   width: 100%;
+  max-width: 460px;
   height: auto;
 }
 

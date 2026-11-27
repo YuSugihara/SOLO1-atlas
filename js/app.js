@@ -94,7 +94,18 @@
       0,
       ...(c.domains || []).filter((d) => d.name === "NBARC").map((d) => d.end)
     );
-    const orderedDomains = [...(c.domains || [])].sort((a, b) => zRank(a) - zRank(b));
+    const idDomains = (c.domains || [])
+      .filter((d) => d.cat === "DOMAIN")
+      .sort((a, b) => a.start - b.start);
+    const idCount = idDomains.length;
+    const idIndexMap = new Map(idDomains.map((d, i) => [d, i + 1]));
+    const narrowXs = idDomains
+      .filter((d) => Math.max(4, toX(d.end) - toX(d.start)) < 15)
+      .map((d) => toX(d.start) + Math.max(4, toX(d.end) - toX(d.start)) / 2);
+    const hasTightAbove = narrowXs.some((nx, i) => i > 0 && nx - narrowXs[i - 1] < 14);
+    const orderedDomains = [...(c.domains || [])].sort(
+      (a, b) => zRank(a) - zRank(b) || a.start - b.start
+    );
 
     for (const d of orderedDomains) {
       const x = toX(d.start);
@@ -102,18 +113,33 @@
       const isId = d.cat === "DOMAIN";
       const style = isId ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
       const lbl = isId ? "ID" : d.name === "NBARC" ? "NB-ARC" : d.name;
-      const metaParts = [`${d.start}–${d.end} aa`];
+      const idx = isId ? idIndexMap.get(d) || 1 : 0;
+      const metaParts = [];
+      if (isId && d.source === "Bifrost") {
+        metaParts.push(idCount > 1 ? `Bifrost #${idx}` : "Bifrost");
+      }
+      metaParts.push(`${d.start}–${d.end} aa`);
       if (d.sig) metaParts.push(d.sig);
       if (d.ipr) metaParts.push(d.ipr);
+      if (isId && d.bifrost_id) metaParts.push("Click to open in Bifrost ↗");
       const meta = metaParts.join(" · ");
+      const cursor = isId && d.bifrost_id ? "pointer" : "default";
+      const bifAttr = isId && d.bifrost_id ? ` data-bifrost-id="${esc(d.bifrost_id)}"` : "";
 
-      rects += `<g class="dom-box" data-dom-name="${esc(d.name)}" data-dom-meta="${esc(meta)}" style="cursor:default"><rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
+      rects += `<g class="dom-box" data-dom-name="${esc(d.name)}" data-dom-meta="${esc(meta)}"${bifAttr} style="cursor:${cursor}"><rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
 
       if (isId) {
-        if (w >= 16) {
-          rects += `<text x="${(x + w / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">ID</text>`;
+        if (idCount === 1) {
+          if (w >= 16) {
+            rects += `<text x="${(x + w / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">ID</text>`;
+          } else {
+            rects += `<text x="${(x + w / 2).toFixed(1)}" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">ID</text>`;
+          }
+        } else if (w >= 15) {
+          rects += `<text x="${(x + w / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">#${idx}</text>`;
         } else {
-          rects += `<text x="${(x + w / 2).toFixed(1)}" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">ID</text>`;
+          const shortLbl = hasTightAbove ? `${idx}` : `#${idx}`;
+          rects += `<text x="${(x + w / 2).toFixed(1)}" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">${shortLbl}</text>`;
         }
       } else {
         const visStartX = d.name === "LRR" && nbEnd > d.start && nbEnd < d.end ? toX(nbEnd) : x;
@@ -128,8 +154,18 @@
     // AF3 modeled span bracket beneath
     const afX0 = toX(c.af3_start);
     const afX1 = toX(c.af3_end);
+    const afMid = (afX0 + afX1) / 2;
+    let afTxtX = afMid;
+    let afAnchor = "middle";
+    if (afMid < 86) {
+      afTxtX = Math.max(padL, afX0);
+      afAnchor = "start";
+    } else if (afMid > W - 86) {
+      afTxtX = Math.min(W - 4, afX1);
+      afAnchor = "end";
+    }
     rects += `<path d="M${afX0.toFixed(1)},41 V46 H${afX1.toFixed(1)} V41" fill="none" stroke="#15415C" stroke-width="1.3" />`;
-    rects += `<text x="${((afX0 + afX1) / 2).toFixed(1)}" y="59" text-anchor="middle" font-size="10" font-weight="600" fill="#15415C">AF3 hexamer modeled: ${c.af3_start}–${c.af3_end} aa</text>`;
+    rects += `<text x="${afTxtX.toFixed(1)}" y="59" text-anchor="${afAnchor}" font-size="10" font-weight="600" fill="#15415C">AF3 hexamer modeled: ${c.af3_start}–${c.af3_end} aa</text>`;
     rects += `<text x="${(toX(c.full_length) + 6).toFixed(1)}" y="29" font-size="10.5" font-family="Menlo, monospace" fill="#4B5563">${c.full_length} aa</text>`;
 
     host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Domain architecture">${rects}</svg>`;
@@ -145,6 +181,15 @@
       g.addEventListener("mouseenter", show);
       g.addEventListener("mousemove", show);
       g.addEventListener("mouseleave", hideTooltip);
+      if (g.dataset.bifrostId) {
+        g.addEventListener("click", () => {
+          window.open(
+            `https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(g.dataset.bifrostId)}`,
+            "_blank",
+            "noopener"
+          );
+        });
+      }
     });
   }
 
@@ -534,8 +579,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127h"),
-        fetch("data/tree.json?v=20261127h"),
+        fetch("data/candidates.json?v=20261127i"),
+        fetch("data/tree.json?v=20261127i"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();
