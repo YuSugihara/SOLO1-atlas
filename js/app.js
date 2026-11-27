@@ -59,8 +59,15 @@
   function renderDomainSvg(c) {
     const host = document.getElementById("domain-svg-host");
     if (!host) return;
+    const esc = (s) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
     const W = 440;
-    const H = 64;
+    const H = 68;
     const padL = 8;
     const padR = 54;
     const maxLen = Math.max(c.full_length, c.af3_end, 400);
@@ -76,7 +83,7 @@
 
     let rects = "";
     // Backbone line
-    rects += `<line x1="${padL}" y1="22" x2="${toX(c.full_length).toFixed(1)}" y2="22" stroke="#6B7280" stroke-width="2" />`;
+    rects += `<line x1="${padL}" y1="26" x2="${toX(c.full_length).toFixed(1)}" y2="26" stroke="#6B7280" stroke-width="2" />`;
 
     const zRank = (d) => {
       if (d.cat === "DOMAIN") return 2;
@@ -92,16 +99,28 @@
     for (const d of orderedDomains) {
       const x = toX(d.start);
       const w = Math.max(4, toX(d.end) - x);
-      const style = d.cat === "DOMAIN" ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
-      const lbl = d.cat === "DOMAIN" ? d.name : d.name === "NBARC" ? "NB-ARC" : d.name;
-      const tipInfo = `${d.name} (${d.start}–${d.end} aa${d.sig ? " · " + d.sig : ""}${d.ipr ? " · " + d.ipr : ""})`;
-      rects += `<g><title>${tipInfo}</title><rect x="${x.toFixed(1)}" y="10" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
+      const isId = d.cat === "DOMAIN";
+      const style = isId ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
+      const lbl = isId ? "ID" : d.name === "NBARC" ? "NB-ARC" : d.name;
+      const metaParts = [`${d.start}–${d.end} aa`];
+      if (d.sig) metaParts.push(d.sig);
+      if (d.ipr) metaParts.push(d.ipr);
+      const meta = metaParts.join(" · ");
 
-      const visStartX = d.name === "LRR" && nbEnd > d.start && nbEnd < d.end ? toX(nbEnd) : x;
-      const visW = toX(d.end) - visStartX;
-      if (visW >= 26) {
-        const shortLbl = lbl.length > 10 && visW < 65 ? lbl.slice(0, 9) + "…" : lbl;
-        rects += `<text x="${(visStartX + visW / 2).toFixed(1)}" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">${shortLbl}</text>`;
+      rects += `<g class="dom-box" data-dom-name="${esc(d.name)}" data-dom-meta="${esc(meta)}" style="cursor:default"><rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
+
+      if (isId) {
+        if (w >= 16) {
+          rects += `<text x="${(x + w / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">ID</text>`;
+        } else {
+          rects += `<text x="${(x + w / 2).toFixed(1)}" y="10" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">ID</text>`;
+        }
+      } else {
+        const visStartX = d.name === "LRR" && nbEnd > d.start && nbEnd < d.end ? toX(nbEnd) : x;
+        const visW = toX(d.end) - visStartX;
+        if (visW >= 22) {
+          rects += `<text x="${(visStartX + visW / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">${lbl}</text>`;
+        }
       }
       rects += `</g>`;
     }
@@ -109,11 +128,24 @@
     // AF3 modeled span bracket beneath
     const afX0 = toX(c.af3_start);
     const afX1 = toX(c.af3_end);
-    rects += `<path d="M${afX0.toFixed(1)},37 V42 H${afX1.toFixed(1)} V37" fill="none" stroke="#15415C" stroke-width="1.3" />`;
-    rects += `<text x="${((afX0 + afX1) / 2).toFixed(1)}" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="#15415C">AF3 hexamer modeled: ${c.af3_start}–${c.af3_end} aa</text>`;
-    rects += `<text x="${(toX(c.full_length) + 6).toFixed(1)}" y="25" font-size="10.5" font-family="Menlo, monospace" fill="#4B5563">${c.full_length} aa</text>`;
+    rects += `<path d="M${afX0.toFixed(1)},41 V46 H${afX1.toFixed(1)} V41" fill="none" stroke="#15415C" stroke-width="1.3" />`;
+    rects += `<text x="${((afX0 + afX1) / 2).toFixed(1)}" y="59" text-anchor="middle" font-size="10" font-weight="600" fill="#15415C">AF3 hexamer modeled: ${c.af3_start}–${c.af3_end} aa</text>`;
+    rects += `<text x="${(toX(c.full_length) + 6).toFixed(1)}" y="29" font-size="10.5" font-family="Menlo, monospace" fill="#4B5563">${c.full_length} aa</text>`;
 
     host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Domain architecture">${rects}</svg>`;
+
+    const tt = document.getElementById("chart-tooltip");
+    host.querySelectorAll(".dom-box").forEach((g) => {
+      const show = (e) => {
+        if (!tt) return;
+        tt.innerHTML = `<div class="tt-title">${esc(g.dataset.domName)}</div><div class="tt-mono">${esc(g.dataset.domMeta)}</div>`;
+        tt.hidden = false;
+        positionTooltip(tt, e.clientX, e.clientY);
+      };
+      g.addEventListener("mouseenter", show);
+      g.addEventListener("mousemove", show);
+      g.addEventListener("mouseleave", hideTooltip);
+    });
   }
 
   function renderMetricsTable(c) {
@@ -208,26 +240,36 @@
     else if (c.screening_class === "No cell death") badges.push('<span class="pill pill-nocd">No cell death</span>');
     document.getElementById("ins-badges").innerHTML = badges.join("");
 
-    const iprLinks = (c.iprs || []).map(
-      (ipr) =>
-        `<a class="id-link mono-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro">${ipr} ↗</a>`
-    );
-    const iprHtml = iprLinks.length ? ` (${iprLinks.join(", ")})` : "";
+    const iprs = c.iprs || [];
+    let iprHtml = "";
+    if (iprs.length === 1) {
+      const ipr = iprs[0];
+      iprHtml = `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro"><span class="db-chip-k">InterPro</span> ${ipr} ↗</a>`;
+    } else if (iprs.length > 1) {
+      const iLinks = iprs.map(
+        (ipr) =>
+          `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro">${ipr} ↗</a>`
+      );
+      iprHtml = `<span class="db-link-group"><span class="db-group-lbl">InterPro:</span>${iLinks.join("")}</span>`;
+    }
 
     const bifs = c.bifrost || [];
     let bifHtml = "";
     if (bifs.length === 1) {
-      bifHtml = ` · <a class="id-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
+      bifHtml = `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
     } else if (bifs.length > 1) {
       const bLinks = bifs.map(
         (b) =>
-          `<a class="id-link mono-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="View ${b.label} in Bifrost">${b.label} ↗</a>`
+          `<a class="db-chip db-chip-bifrost mono-chip" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="View ${b.label} in Bifrost">${b.label} ↗</a>`
       );
-      bifHtml = ` · Bifrost: ${bLinks.join(", ")}`;
+      bifHtml = `<span class="db-link-group"><span class="db-group-lbl">Bifrost:</span>${bLinks.join("")}</span>`;
     }
 
+    const dbChips = [iprHtml, bifHtml].filter(Boolean).join("");
+    const dbWrap = dbChips ? ` <span class="ins-db-links">${dbChips}</span>` : "";
+
     document.getElementById("ins-subtitle").innerHTML =
-      `<em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong>${iprHtml}${bifHtml}`;
+      `<span><em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong></span>${dbWrap}`;
 
     document.getElementById("ins-3d-sub").textContent =
       `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;
@@ -492,8 +534,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127d"),
-        fetch("data/tree.json?v=20261127d"),
+        fetch("data/candidates.json?v=20261127e"),
+        fetch("data/tree.json?v=20261127e"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();

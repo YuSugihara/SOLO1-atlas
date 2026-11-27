@@ -641,22 +641,73 @@ html, body {
 }
 
 .ins-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   font-size: 12.5px;
   color: var(--ink-muted);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
-.id-link,
-.tbl-ext-link {
-  color: var(--navy);
-  text-decoration: none;
-  font-weight: 500;
+.ins-db-links,
+.db-link-group,
+.tbl-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
 }
-.id-link:hover,
-.tbl-ext-link:hover { text-decoration: underline; }
-.mono-link {
-  font-family: var(--font-mono);
+.db-group-lbl {
   font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s;
+}
+.db-chip-ipr {
+  background: #edf4f9;
+  border: 1px solid #b5cfe0;
+  color: var(--navy);
+  font-family: var(--font-mono);
+}
+.db-chip-ipr:hover {
+  background: #dfecf5;
+  border-color: var(--navy);
+}
+.db-chip-k {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.db-chip-bifrost {
+  background: #e9f5f3;
+  border: 1px solid #9acbc2;
+  color: #165f56;
+}
+.db-chip-bifrost:hover {
+  background: #d7ede9;
+  border-color: #2a8c82;
+}
+.db-chip-bifrost.mono-chip {
+  font-family: var(--font-mono);
+}
+.s1-table .db-chip {
+  padding: 1px 6px;
+  font-size: 10.5px;
 }
 
 .badge-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }

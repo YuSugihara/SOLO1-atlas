@@ -93,24 +93,24 @@
         const sc = c.screening_class || "—";
         const iprCell =
           c.iprs && c.iprs.length
-            ? c.iprs
+            ? `<span class="tbl-chips">${c.iprs
                 .map(
                   (ipr) =>
-                    `<a class="tbl-ext-link mono-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`
+                    `<a class="tbl-ext-link db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`
                 )
-                .join(", ")
+                .join("")}</span>`
             : "—";
         const bifs = c.bifrost || [];
         const bifCell =
           bifs.length === 1
-            ? `<a class="tbl-ext-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`
+            ? `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`
             : bifs.length > 1
-              ? bifs
+              ? `<span class="tbl-chips">${bifs
                   .map(
                     (b) =>
-                      `<a class="tbl-ext-link mono-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">${b.label} ↗</a>`
+                      `<a class="tbl-ext-link db-chip db-chip-bifrost mono-chip" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">${b.label} ↗</a>`
                   )
-                  .join(", ")
+                  .join("")}</span>`
               : "—";
         return `<tr class="${sel}" data-id="${c.id}">
           <td class="num">${c.rank}</td>
