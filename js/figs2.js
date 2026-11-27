@@ -221,38 +221,37 @@
         opacity: keep ? 0.7 : 0.18,
       }));
 
-      // Marker on lane & tip
-      for (const py of [cy, tipY]) {
-        if (cand.screening_class === "DV-dependent cell death") {
-          const sz = isRank12 ? 5.2 : 3.7;
-          gCdMarkers.appendChild(el("polygon", {
-            points: `${cx - sz},${py - sz * 0.85} ${cx + sz},${py - sz * 0.85} ${cx},${py + sz * 0.95}`,
-            fill: CD_DV_COL,
-            stroke: isRank12 ? "#111111" : "#FFFFFF",
-            "stroke-width": isRank12 ? 1.2 : 0.6,
-            opacity: op,
-          }));
-        } else if (cand.screening_class === "Autoactive") {
-          gCdMarkers.appendChild(el("circle", {
-            cx,
-            cy: py,
-            r: 3.7,
-            fill: CD_AUTO_COL,
-            stroke: "#FFFFFF",
-            "stroke-width": 0.6,
-            opacity: op,
-          }));
-        } else {
-          gCdMarkers.appendChild(el("circle", {
-            cx,
-            cy: py,
-            r: 2.3,
-            fill: "#FFFFFF",
-            stroke: NOCD_COL,
-            "stroke-width": 1.0,
-            opacity: op,
-          }));
-        }
+      // Marker on lane
+      const py = cy;
+      if (cand.screening_class === "DV-dependent cell death") {
+        const sz = isRank12 ? 5.2 : 3.7;
+        gCdMarkers.appendChild(el("polygon", {
+          points: `${cx - sz},${py - sz * 0.85} ${cx + sz},${py - sz * 0.85} ${cx},${py + sz * 0.95}`,
+          fill: CD_DV_COL,
+          stroke: isRank12 ? "#111111" : "#FFFFFF",
+          "stroke-width": isRank12 ? 1.2 : 0.6,
+          opacity: op,
+        }));
+      } else if (cand.screening_class === "Autoactive") {
+        gCdMarkers.appendChild(el("circle", {
+          cx,
+          cy: py,
+          r: 3.7,
+          fill: CD_AUTO_COL,
+          stroke: "#FFFFFF",
+          "stroke-width": 0.6,
+          opacity: op,
+        }));
+      } else {
+        gCdMarkers.appendChild(el("circle", {
+          cx,
+          cy: py,
+          r: 2.3,
+          fill: "#FFFFFF",
+          stroke: NOCD_COL,
+          "stroke-width": 1.0,
+          opacity: op,
+        }));
       }
     }
 
