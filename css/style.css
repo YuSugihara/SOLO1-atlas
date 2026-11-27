@@ -581,6 +581,8 @@ html, body {
 .s1-table tbody tr:hover { background: #f3f7fa; }
 .s1-table tbody tr.is-selected { background: #e3eff6; font-weight: 600; }
 .s1-table tbody td { padding: 6px 8px; white-space: nowrap; }
+.s1-table tbody td.td-domain { white-space: normal; }
+.td-domain-text { max-width: 300px; line-height: 1.35; overflow-wrap: break-word; }
 
 /* Inspector */
 .inspector {

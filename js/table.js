@@ -119,7 +119,7 @@
           <td><em>${c.species}</em></td>
           <td>${c.plant_order}</td>
           <td>${cladeTxt}</td>
-          <td>${c.integrated_domain}</td>
+          <td class="td-domain"><div class="td-domain-text">${c.integrated_domain}</div></td>
           <td>${iprCell}</td>
           <td>${bifCell}</td>
           <td class="num">${c.metrics.ipTM.toFixed(3)}</td>
