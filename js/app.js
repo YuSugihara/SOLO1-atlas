@@ -259,8 +259,8 @@
       bifHtml = `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
     } else if (bifs.length > 1) {
       const bLinks = bifs.map(
-        (b) =>
-          `<a class="db-chip db-chip-bifrost mono-chip" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="View ${b.label} in Bifrost">${b.label} ↗</a>`
+        (b, i) =>
+          `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${b.label})">#${i + 1} ↗</a>`
       );
       bifHtml = `<span class="db-link-group"><span class="db-group-lbl">Bifrost:</span>${bLinks.join("")}</span>`;
     }
@@ -534,8 +534,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127e"),
-        fetch("data/tree.json?v=20261127e"),
+        fetch("data/candidates.json?v=20261127f"),
+        fetch("data/tree.json?v=20261127f"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();

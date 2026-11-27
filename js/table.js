@@ -36,7 +36,8 @@
       return c.iprs && c.iprs.length ? c.iprs.join(", ") : "—";
     }
     if (key === "bifrost_disp") {
-      return c.bifrost && c.bifrost.length ? c.bifrost.map((b) => b.label).join(", ") : "—";
+      if (!c.bifrost || !c.bifrost.length) return "—";
+      return c.bifrost.length === 1 ? "Bifrost" : `Bifrost (${c.bifrost.length})`;
     }
     if (key in c.metrics) return c.metrics[key];
     return c[key] ?? "";
@@ -103,12 +104,12 @@
         const bifs = c.bifrost || [];
         const bifCell =
           bifs.length === 1
-            ? `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`
+            ? `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="Open in Bifrost (${bifs[0].label})">Bifrost ↗</a>`
             : bifs.length > 1
               ? `<span class="tbl-chips">${bifs
                   .map(
-                    (b) =>
-                      `<a class="tbl-ext-link db-chip db-chip-bifrost mono-chip" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">${b.label} ↗</a>`
+                    (b, i) =>
+                      `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${b.label})">Bifrost #${i + 1} ↗</a>`
                   )
                   .join("")}</span>`
               : "—";
