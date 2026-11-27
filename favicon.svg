@@ -1,27 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .s1 { stop-color: #0053D6; }
+    .s2 { stop-color: #22A7E8; }
+    .s3 { stop-color: #FACC15; }
+    .s4 { stop-color: #FF7D45; }
+    .c-blue { fill: #0053D6; }
+    .c-blue-s { stroke: #0053D6; }
+    .c-cyan { fill: #22A7E8; }
+    .c-yellow { fill: #EAB308; }
+    .c-orange { fill: #FF7D45; }
+    .c-spoke { stroke: rgba(15, 23, 42, 0.22); }
+    @media (prefers-color-scheme: dark) {
+      .s1 { stop-color: #3B82F6; }
+      .s2 { stop-color: #65CBF3; }
+      .s3 { stop-color: #FFDB13; }
+      .s4 { stop-color: #FF7D45; }
+      .c-blue { fill: #3B82F6; }
+      .c-blue-s { stroke: #3B82F6; }
+      .c-cyan { fill: #65CBF3; }
+      .c-yellow { fill: #FFDB13; }
+      .c-orange { fill: #FF7D45; }
+      .c-spoke { stroke: rgba(255, 255, 255, 0.28); }
+    }
+  </style>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#18181b"/>
-      <stop offset="100%" stop-color="#27272a"/>
+    <linearGradient id="plddt" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0053D6" class="s1"/>
+      <stop offset="38%" stop-color="#22A7E8" class="s2"/>
+      <stop offset="72%" stop-color="#FACC15" class="s3"/>
+      <stop offset="100%" stop-color="#FF7D45" class="s4"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
-  <polygon points="32.0,13.0 48.5,22.5 48.5,41.5 32.0,51.0 15.5,41.5 15.5,22.5" fill="none" stroke="#a1a1aa" stroke-width="2.6" stroke-linejoin="round"/>
-  <g stroke="#ffffff" stroke-opacity="0.24" stroke-width="2.1">
-    <line x1="32.0" y1="25.2" x2="32.0" y2="13.0"/>
-    <line x1="37.9" y1="28.6" x2="48.5" y2="22.5"/>
-    <line x1="37.9" y1="35.4" x2="48.5" y2="41.5"/>
-    <line x1="32.0" y1="38.8" x2="32.0" y2="51.0"/>
-    <line x1="26.1" y1="35.4" x2="15.5" y2="41.5"/>
-    <line x1="26.1" y1="28.6" x2="15.5" y2="22.5"/>
+  <g transform="translate(32 32) scale(1.16) translate(-32 -32)">
+    <polygon points="32.0,13.0 48.5,22.5 48.5,41.5 32.0,51.0 15.5,41.5 15.5,22.5" fill="none" stroke="url(#plddt)" stroke-width="3.0" stroke-linejoin="round"/>
+    <g class="c-spoke" stroke="rgba(15,23,42,0.22)" stroke-width="2.1">
+      <line x1="32.0" y1="25.2" x2="32.0" y2="13.0"/>
+      <line x1="37.9" y1="28.6" x2="48.5" y2="22.5"/>
+      <line x1="37.9" y1="35.4" x2="48.5" y2="41.5"/>
+      <line x1="32.0" y1="38.8" x2="32.0" y2="51.0"/>
+      <line x1="26.1" y1="35.4" x2="15.5" y2="41.5"/>
+      <line x1="26.1" y1="28.6" x2="15.5" y2="22.5"/>
+    </g>
+    <circle cx="32.0" cy="13.0" r="4.4" fill="#0053D6" class="c-blue"/>
+    <circle cx="48.5" cy="22.5" r="4.4" fill="#22A7E8" class="c-cyan"/>
+    <circle cx="48.5" cy="41.5" r="4.4" fill="#EAB308" class="c-yellow"/>
+    <circle cx="32.0" cy="51.0" r="4.4" fill="#FF7D45" class="c-orange"/>
+    <circle cx="15.5" cy="41.5" r="4.4" fill="#EAB308" class="c-yellow"/>
+    <circle cx="15.5" cy="22.5" r="4.4" fill="#22A7E8" class="c-cyan"/>
+    <circle cx="32" cy="32" r="6.8" fill="none" stroke="#0053D6" stroke-width="3.0" class="c-blue-s"/>
   </g>
-  <g fill="#fafafa">
-    <circle cx="32.0" cy="13.0" r="4.4"/>
-    <circle cx="48.5" cy="22.5" r="4.4"/>
-    <circle cx="48.5" cy="41.5" r="4.4"/>
-    <circle cx="32.0" cy="51.0" r="4.4"/>
-    <circle cx="15.5" cy="41.5" r="4.4"/>
-    <circle cx="15.5" cy="22.5" r="4.4"/>
-  </g>
-  <circle cx="32" cy="32" r="6.8" fill="none" stroke="#fafafa" stroke-width="2.8"/>
 </svg>
