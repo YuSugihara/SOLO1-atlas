@@ -531,8 +531,8 @@
         if (h) {
           h.textContent =
             phyloMode === "fig2a"
-              ? "Fig. 2A · Candidate NB-ARC Phylogeny & ipTM"
-              : "Fig. S2 · Structural Metrics Across NB-ARC Phylogeny";
+              ? "NB-ARC Phylogeny & ipTM"
+              : "NB-ARC Phylogeny & Six Structural Metrics";
         }
         render();
       });

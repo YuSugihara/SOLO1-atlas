@@ -40,8 +40,7 @@
   let loadSeq = 0;
 
   const isCoarsePointer = () =>
-    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
-    window.innerWidth <= 780;
+    Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
   function plddtColor(b) {
     if (b >= 90) return "#0053D6";
@@ -279,13 +278,9 @@
     const lockBtn = document.getElementById("btn-touch-lock");
     if (!guard || !unlockBtn || !lockBtn) return;
 
-    if (isCoarsePointer()) {
-      guard.hidden = false;
-      lockBtn.hidden = true;
-    } else {
-      guard.hidden = true;
-      lockBtn.hidden = true;
-    }
+    // Unlocked by default on all devices so drag/touch rotates immediately
+    guard.hidden = true;
+    lockBtn.hidden = !isCoarsePointer();
 
     unlockBtn.addEventListener("click", () => {
       guard.hidden = true;

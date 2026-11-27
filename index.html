@@ -15,38 +15,29 @@
         <p class="subtitle">Single-gene immune receptors confer made-to-order plant disease resistance</p>
       </div>
       <div class="masthead-links">
+        <button type="button" class="masthead-about-btn" id="btn-toggle-about" aria-expanded="false" aria-controls="about-drawer">About</button>
         <a class="ext-link" href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub ↗</a>
         <a class="ext-link" href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo ↗</a>
       </div>
     </div>
   </header>
 
-  <section class="context-strip" aria-label="Study workflow and featured examples">
-    <div class="container">
-      <div class="pipeline-header">
-        <span class="pipeline-label">Workflow (Fig. 1A)</span>
-        <button type="button" class="btn-ghost btn-xs mobile-only" id="toggle-pipeline-btn" aria-expanded="true">Hide</button>
+  <section class="about-drawer" id="about-drawer" hidden aria-label="About this atlas and discovery workflow">
+    <div class="container about-inner">
+      <div class="about-head">
+        <strong>About this atlas &amp; discovery workflow</strong>
+        <button type="button" class="btn-ghost btn-xs" id="btn-close-about">Close</button>
       </div>
-      <div class="pipeline-body" id="pipeline-body">
-        <ol class="pipeline-steps">
-          <li><strong>180</strong> plant proteomes</li>
-          <li><strong>113,684</strong> NLRs</li>
-          <li><strong>693</strong> CC-NLRs with C-term IDs</li>
-          <li><strong>296</strong> NLR-IDs + <em>NbNRC2a</em> × 3 AF3 seeds (<strong>891</strong> hexamers)</li>
-          <li><strong>34</strong> screened in <em>N. benthamiana</em> → <strong>SOLO1</strong></li>
-        </ol>
-      </div>
-
-      <div class="featured-bar">
-        <span class="featured-label">Examples:</span>
-        <div class="featured-chips" id="featured-chips">
-          <button type="button" class="chip" data-pick="XP_002449692.2"><span class="chip-rank">#1</span> SbSOLO1</button>
-          <button type="button" class="chip" data-pick="XP_020170543.1"><span class="chip-rank">#2</span> AetSOLO1</button>
-          <button type="button" class="chip" data-pick="NbNRC2a"><span class="chip-rank">#18</span> <em>Nb</em>NRC2a</button>
-          <button type="button" class="chip" data-pick="XP_015612169.1"><span class="chip-rank">#128</span> Pi5-3</button>
-          <button type="button" class="chip" data-pick="XP_052135576.1"><span class="chip-rank">#297</span> XP_052135576.1</button>
-        </div>
-      </div>
+      <p class="about-summary">
+        Interactive companion to <em>Single-gene immune receptors confer made-to-order plant disease resistance</em> (The Sainsbury Laboratory), providing all 891 AlphaFold 3 hexamer predictions (296 plant CC-NLR-IDs + <em>Nb</em>NRC2a benchmark × 3 independent seeds), NB-ARC phylogeny, structural metrics, and <em>in planta</em> screening results.
+      </p>
+      <ol class="pipeline-steps">
+        <li><strong>180</strong> plant proteomes</li>
+        <li><strong>113,684</strong> NLRs</li>
+        <li><strong>693</strong> CC-NLRs with C-term IDs</li>
+        <li><strong>296</strong> NLR-IDs + <em>NbNRC2a</em> × 3 AF3 seeds (<strong>891</strong> hexamers)</li>
+        <li><strong>34</strong> screened in <em>N. benthamiana</em> → <strong>SOLO1</strong></li>
+      </ol>
     </div>
   </section>
 
@@ -55,13 +46,25 @@
     <div class="nav-toolbar" role="region" aria-label="View switcher and search">
       <div class="view-tabs" role="tablist">
         <button type="button" role="tab" class="tab-btn is-active" id="tab-fig1b" data-view="fig1b" aria-selected="true">
-          Fig. 1B · Structural Ranking <span class="tab-count">(297)</span>
+          <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M3.5 11V7M6.5 11V4M9.5 11V6M12.5 11V2.5"/></svg>
+          <span class="tab-text">
+            <span class="tab-title">Structural Ranking</span>
+            <span class="tab-desc">ipTM &amp; D<sub>APEX</sub> · 297</span>
+          </span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tab-figs2" data-view="figs2" aria-selected="false">
-          Fig. S2 · Phylogeny &amp; 6 Metrics <span class="tab-count">(296 + NbNRC2a)</span>
+          <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h3M5.5 4v8M5.5 4h3.5M5.5 12h3.5M9 2.5v3M9 2.5h4.5M9 5.5h4.5M9 10.5v3M9 10.5h4.5M9 13.5h4.5"/></svg>
+          <span class="tab-text">
+            <span class="tab-title">Phylogeny &amp; Metrics</span>
+            <span class="tab-desc">NB-ARC tree, 6 metrics &amp; screen</span>
+          </span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tab-table" data-view="table" aria-selected="false">
-          Table S1 · All Candidates <span class="tab-count">(297)</span>
+          <svg class="tab-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M2 6h12M2 9.5h12M6.5 6v7.5"/></svg>
+          <span class="tab-text">
+            <span class="tab-title">Candidate Table</span>
+            <span class="tab-desc">Filter &amp; sort all 297</span>
+          </span>
         </button>
       </div>
 
@@ -72,14 +75,25 @@
       </div>
     </div>
 
+    <div class="quick-jump" aria-label="Quick examples">
+      <span class="featured-label">Examples:</span>
+      <div class="featured-chips" id="featured-chips">
+        <button type="button" class="chip" data-pick="XP_002449692.2"><span class="chip-rank">#1</span> SbSOLO1</button>
+        <button type="button" class="chip" data-pick="XP_020170543.1"><span class="chip-rank">#2</span> AetSOLO1</button>
+        <button type="button" class="chip" data-pick="NbNRC2a"><span class="chip-rank">#18</span> <em>Nb</em>NRC2a</button>
+        <button type="button" class="chip" data-pick="XP_015612169.1"><span class="chip-rank">#128</span> Pi5-3</button>
+        <button type="button" class="chip" data-pick="XP_052135576.1"><span class="chip-rank">#297</span> XP_052135576.1</button>
+      </div>
+    </div>
+
     <!-- Primary Figure / Table Panel -->
     <section class="figure-stage" aria-live="polite">
       <!-- View 1: Fig. 1B -->
       <div class="view-pane is-active" id="pane-fig1b">
         <div class="pane-toolbar">
           <div class="pane-title-group">
-            <h2>Fig. 1B · Composite Structural Ranking</h2>
-            <span class="pane-note">0.70 × ipTM rank + 0.30 × <em>D</em><sub>APEX</sub> rank · Click or tap any bar to inspect structure &amp; all 3 seeds</span>
+            <h2>Composite Structural Ranking</h2>
+            <span class="pane-note">0.70 × ipTM rank + 0.30 × <em>D</em><sub>APEX</sub> rank · Click any bar to inspect 3D &amp; PAE (Fig. 1B)</span>
           </div>
           <div class="pane-controls">
             <label class="toggle-check">
@@ -108,13 +122,13 @@
       <div class="view-pane" id="pane-figs2" hidden>
         <div class="pane-toolbar">
           <div class="pane-title-group">
-            <h2 id="figs2-heading">Fig. S2 · Structural Metrics Across NB-ARC Phylogeny</h2>
-            <span class="pane-note">Midpoint-rooted ML tree (296 NLR-IDs) + <em>Nb</em>NRC2a benchmark · Click any tip, metric bar, or cell-death dot</span>
+            <h2 id="figs2-heading">NB-ARC Phylogeny &amp; Six Structural Metrics</h2>
+            <span class="pane-note">Midpoint-rooted ML tree (296 NLR-IDs) + <em>Nb</em>NRC2a benchmark · Click any tip, bar, or cell-death dot (Fig. S2 / Fig. 2A)</span>
           </div>
           <div class="pane-controls figs2-controls">
             <div class="segmented" role="group" aria-label="Phylogeny metric mode">
-              <button type="button" class="seg-btn is-active" data-phylo-mode="figs2">Fig. S2 (6 metrics)</button>
-              <button type="button" class="seg-btn" data-phylo-mode="fig2a">Fig. 2A (ipTM)</button>
+              <button type="button" class="seg-btn is-active" data-phylo-mode="figs2">All 6 metrics</button>
+              <button type="button" class="seg-btn" data-phylo-mode="fig2a">ipTM only</button>
             </div>
             <div class="segmented" role="group" aria-label="Clade focus">
               <button type="button" class="seg-btn is-active" data-clade="all">All</button>
@@ -148,8 +162,8 @@
       <div class="view-pane" id="pane-table" hidden>
         <div class="pane-toolbar">
           <div class="pane-title-group">
-            <h2>Table S1 · All 297 Modeled Proteins</h2>
-            <span class="pane-note">Click any row to load its 3D hexamer, PAE matrices, and screening data below</span>
+            <h2>All 297 Modeled Proteins</h2>
+            <span class="pane-note">Filter, sort, and click any row to inspect its 3D hexamer, PAE, and screening data (Table S1)</span>
           </div>
           <div class="pane-controls table-filters">
             <select id="tbl-filter-clade" class="select-compact" aria-label="Filter by clade">
@@ -229,9 +243,9 @@
             <div id="mol3d-canvas" class="mol3d-canvas"></div>
             <div class="viewer-status" id="viewer-status" hidden>Loading structure…</div>
             <div class="touch-guard" id="touch-guard" hidden>
-              <button type="button" class="btn-touch-unlock" id="btn-touch-unlock">Tap to rotate 3D</button>
+              <button type="button" class="btn-touch-unlock" id="btn-touch-unlock">Unlock 3D</button>
             </div>
-            <button type="button" class="touch-lock-chip" id="btn-touch-lock" hidden>Lock 3D (scroll page)</button>
+            <button type="button" class="touch-lock-chip" id="btn-touch-lock" hidden>Lock 3D</button>
             <div class="atom-readout" id="atom-readout">Hover or tap residue for pLDDT</div>
           </div>
 

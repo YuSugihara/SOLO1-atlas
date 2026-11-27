@@ -377,14 +377,17 @@
     document.getElementById("btn-prev")?.addEventListener("click", () => stepCandidate(-1));
     document.getElementById("btn-next")?.addEventListener("click", () => stepCandidate(1));
 
-    const pipBtn = document.getElementById("toggle-pipeline-btn");
-    const pipBody = document.getElementById("pipeline-body");
-    if (pipBtn && pipBody) {
-      pipBtn.addEventListener("click", () => {
-        const collapsed = pipBody.classList.toggle("is-collapsed");
-        pipBtn.textContent = collapsed ? "Show" : "Hide";
-        pipBtn.setAttribute("aria-expanded", String(!collapsed));
-      });
+    const aboutBtn = document.getElementById("btn-toggle-about");
+    const aboutCloseBtn = document.getElementById("btn-close-about");
+    const aboutDrawer = document.getElementById("about-drawer");
+    if (aboutBtn && aboutDrawer) {
+      const setAboutOpen = (open) => {
+        aboutDrawer.hidden = !open;
+        aboutBtn.setAttribute("aria-expanded", String(open));
+        aboutBtn.classList.toggle("is-open", open);
+      };
+      aboutBtn.addEventListener("click", () => setAboutOpen(aboutDrawer.hidden));
+      aboutCloseBtn?.addEventListener("click", () => setAboutOpen(false));
     }
 
     const seqDet = document.getElementById("seq-details");
