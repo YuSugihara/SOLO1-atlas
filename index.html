@@ -6,10 +6,10 @@
   <title>SOLO1 Structural Screening Atlas — AlphaFold 3 Resistosome &amp; Phylogeny Explorer</title>
   <meta name="description" content="Interactive companion to the SOLO1 study: AlphaFold 3 hexamer predictions (891 models across 3 seeds), structural ranking (Fig. 1B–C), and NB-ARC phylogeny (Fig. S2 / Fig. 2A) of 296 plant NLR-IDs and NbNRC2a.">
   <meta name="theme-color" content="#18181b">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261127i">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261127i">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261127i">
-  <link rel="stylesheet" href="css/style.css?v=20261127i">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261127j">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261127j">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261127j">
+  <link rel="stylesheet" href="css/style.css?v=20261127j">
 </head>
 <body>
   <header class="masthead">
@@ -319,30 +319,34 @@
             <span class="col-sub">3-replicate confidence bounds (Table S1)</span>
           </div>
 
-          <div class="info-block">
-            <div class="block-label">Full-length domain architecture &amp; AF3-modeled region</div>
-            <div id="domain-svg-host" class="domain-svg-host"></div>
+          <div class="info-col-main">
+            <div class="info-block">
+              <div class="block-label">Full-length domain architecture &amp; AF3-modeled region</div>
+              <div id="domain-svg-host" class="domain-svg-host"></div>
+            </div>
+
+            <div class="info-block">
+              <div class="block-label">Six structural metrics &amp; composite priority</div>
+              <div class="metrics-table" id="metrics-table"></div>
+            </div>
           </div>
 
-          <div class="info-block">
-            <div class="block-label">Six structural metrics &amp; composite priority</div>
-            <div class="metrics-table" id="metrics-table"></div>
-          </div>
+          <div class="info-col-side">
+            <div class="info-block" id="screening-block">
+              <div class="block-label">In planta screening in <em>N. benthamiana</em></div>
+              <div id="screening-content"></div>
+            </div>
 
-          <div class="info-block" id="screening-block">
-            <div class="block-label">In planta screening in <em>N. benthamiana</em></div>
-            <div id="screening-content"></div>
-          </div>
-
-          <div class="info-block">
-            <details class="seq-details" id="seq-details">
-              <summary>AF3 input sequence &amp; external records</summary>
-              <div class="seq-actions">
-                <button type="button" class="btn-tool btn-xs" id="btn-copy-fasta">Copy FASTA</button>
-                <span class="ext-ids" id="ext-links"></span>
-              </div>
-              <pre class="seq-pre" id="seq-pre">Loading sequence…</pre>
-            </details>
+            <div class="info-block">
+              <details class="seq-details" id="seq-details">
+                <summary>AF3 input sequence &amp; external records</summary>
+                <div class="seq-actions">
+                  <button type="button" class="btn-tool btn-xs" id="btn-copy-fasta">Copy FASTA</button>
+                  <span class="ext-ids" id="ext-links"></span>
+                </div>
+                <pre class="seq-pre" id="seq-pre">Loading sequence…</pre>
+              </details>
+            </div>
           </div>
         </div>
       </div>
@@ -367,11 +371,11 @@
 
   <script src="vendor/fflate.min.js"></script>
   <script src="vendor/3Dmol-min.js"></script>
-  <script src="js/fig1b.js?v=20261127i"></script>
-  <script src="js/figs2.js?v=20261127i"></script>
-  <script src="js/viewer3d.js?v=20261127i"></script>
-  <script src="js/pae.js?v=20261127i"></script>
-  <script src="js/table.js?v=20261127i"></script>
-  <script src="js/app.js?v=20261127i"></script>
+  <script src="js/fig1b.js?v=20261127j"></script>
+  <script src="js/figs2.js?v=20261127j"></script>
+  <script src="js/viewer3d.js?v=20261127j"></script>
+  <script src="js/pae.js?v=20261127j"></script>
+  <script src="js/table.js?v=20261127j"></script>
+  <script src="js/app.js?v=20261127j"></script>
 </body>
 </html>

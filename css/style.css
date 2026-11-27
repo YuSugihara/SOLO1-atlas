@@ -1110,6 +1110,18 @@ html, body {
 }
 
 /* Column 3: Metrics, Domains & Screening */
+.info-col-main,
+.info-col-side {
+  min-width: 0;
+}
+.info-col-main {
+  margin-bottom: 12px;
+}
+.info-col-main > .info-block:last-child,
+.info-col-side > .info-block:last-child {
+  margin-bottom: 0;
+}
+
 .info-block {
   margin-bottom: 12px;
 }
@@ -1133,6 +1145,7 @@ html, body {
   border: 1px solid #e2e8f0;
   border-radius: 3px;
   overflow: hidden;
+  max-width: 520px;
 }
 
 .metric-row {
@@ -1166,6 +1179,7 @@ html, body {
   padding: 8px 10px;
   background: var(--surface);
   font-size: 12px;
+  max-width: 520px;
 }
 .leaf-grid {
   display: grid;
@@ -1265,6 +1279,21 @@ html, body {
     grid-column: 1 / -1;
     border-right: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 781px) {
+  .ins-col-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+  .ins-col-info > .col-header {
+    grid-column: 1 / -1;
+  }
+  .info-col-main {
+    margin-bottom: 0;
   }
 }
 
