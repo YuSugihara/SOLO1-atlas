@@ -308,7 +308,7 @@
     const status = document.getElementById("viewer-status");
     const readout = document.getElementById("atom-readout");
     if (status) {
-      status.textContent = `Loading ${candidate.protein_ID} (Seed ${seedObj.rep})…`;
+      status.textContent = `Loading ${candidate.protein_ID} (Rep ${seedObj.rep})…`;
       status.hidden = false;
     }
     if (readout) readout.textContent = "Hover or tap residue for pLDDT";

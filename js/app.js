@@ -319,6 +319,11 @@
     document.getElementById("ins-3d-sub").textContent =
       `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;
 
+    const seedsLine = document.getElementById("af3-seeds-line");
+    if (seedsLine) {
+      seedsLine.textContent = `AF3 random seeds: ${c.seeds.map((s) => `Rep ${s.rep}: ${s.seed}`).join(" · ")}`;
+    }
+
     // External links
     const extEl = document.getElementById("ext-links");
     if (extEl) {
@@ -579,8 +584,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127j"),
-        fetch("data/tree.json?v=20261127j"),
+        fetch("data/candidates.json?v=20261127k"),
+        fetch("data/tree.json?v=20261127k"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();

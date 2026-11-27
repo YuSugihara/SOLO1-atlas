@@ -483,12 +483,12 @@
         .map((s) => {
           const active = s.rep === rep ? " is-active" : "";
           return `
-            <button type="button" class="seed-tab${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}">
+            <button type="button" class="seed-tab${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}" title="Replicate ${s.rep} (AF3 random seed: ${s.seed})">
               <div class="seed-tab-top">
-                <span>Seed ${s.rep}</span>
+                <span>Rep ${s.rep}</span>
                 <span>ipTM ${s.iptm.toFixed(2)}</span>
               </div>
-              <div class="seed-tab-sub">seed: ${s.seed} · pTM ${s.ptm.toFixed(2)}</div>
+              <div class="seed-tab-sub">pTM ${s.ptm.toFixed(2)}${s.has_clash ? " · clash" : ""}</div>
             </button>`;
         })
         .join("");
