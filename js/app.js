@@ -242,7 +242,7 @@
         .join("") +
       `<div class="metric-row is-composite">
         <span class="m-name">Priority score</span>
-        <span style="font-size:10.5px;color:#4b5563">0.7×ipTM rank + 0.3×D_APEX rank</span>
+        <span style="font-size:11px;color:#4b5563">0.7×ipTM rank + 0.3×D_APEX rank</span>
         <span class="m-val">${c.weighted_score.toFixed(2)}</span>
         <span class="m-rank">#${c.rank}</span>
       </div>`;
@@ -312,32 +312,32 @@
     let iprHtml = "";
     if (iprs.length === 1) {
       const ipr = iprs[0];
-      iprHtml = `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro"><span class="db-chip-k">InterPro</span> ${esc(ipr)} ↗</a>`;
+      iprHtml = `<a class="ins-ext-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro">InterPro <code>${esc(ipr)}</code> ↗</a>`;
     } else if (iprs.length > 1) {
       const iLinks = iprs.map(
         (ipr) =>
-          `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro">${esc(ipr)} ↗</a>`
+          `<a class="ins-ext-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro"><code>${esc(ipr)}</code> ↗</a>`
       );
-      iprHtml = `<span class="db-link-group"><span class="db-group-lbl">InterPro:</span>${iLinks.join("")}</span>`;
+      iprHtml = `InterPro ${iLinks.join(", ")}`;
     }
 
     const bifs = c.bifrost || [];
     let bifHtml = "";
     if (bifs.length === 1) {
-      bifHtml = `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
+      bifHtml = `<a class="ins-ext-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
     } else if (bifs.length > 1) {
       const bLinks = bifs.map(
         (b, i) =>
-          `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${esc(b.label)})">#${i + 1} ↗</a>`
+          `<a class="ins-ext-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${esc(b.label)})">#${i + 1} ↗</a>`
       );
-      bifHtml = `<span class="db-link-group"><span class="db-group-lbl">Bifrost:</span>${bLinks.join("")}</span>`;
+      bifHtml = `Bifrost ${bLinks.join(", ")}`;
     }
 
-    const dbChips = [iprHtml, bifHtml].filter(Boolean).join("");
-    const dbWrap = dbChips ? ` <span class="ins-db-links">${dbChips}</span>` : "";
+    const dbLinks = [iprHtml, bifHtml].filter(Boolean).join(" · ");
+    const dbWrap = dbLinks ? ` · <span class="ins-db-links">${dbLinks}</span>` : "";
 
     document.getElementById("ins-subtitle").innerHTML =
-      `<span><em>${esc(c.species)}</em> · ${esc(c.plant_order)} · Integrated domain: <strong>${esc(c.integrated_domain)}</strong></span>${dbWrap}`;
+      `<span><em>${esc(c.species)}</em> · ${esc(c.plant_order)} · Integrated domain: ${esc(c.integrated_domain)}</span>${dbWrap}`;
 
     document.getElementById("ins-3d-sub").textContent =
       `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;

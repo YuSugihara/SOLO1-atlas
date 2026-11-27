@@ -272,7 +272,6 @@
     }
 
     const frame = document.getElementById("fig1b-frame");
-    const zLabel = document.getElementById("fig1b-zoom-label");
 
     document.querySelectorAll("[data-range]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -285,18 +284,15 @@
 
     document.getElementById("fig1b-zoom-in")?.addEventListener("click", () => {
       zoomScale = Math.min(4.0, +(zoomScale + 0.5).toFixed(1));
-      if (zLabel) zLabel.textContent = `${zoomScale.toFixed(1)}×`;
       render();
     });
     document.getElementById("fig1b-zoom-out")?.addEventListener("click", () => {
       zoomScale = Math.max(1.0, +(zoomScale - 0.5).toFixed(1));
-      if (zLabel) zLabel.textContent = `${zoomScale.toFixed(1)}×`;
       render();
     });
     document.getElementById("fig1b-zoom-reset")?.addEventListener("click", () => {
       zoomScale = 1.0;
       rangeMode = "all";
-      if (zLabel) zLabel.textContent = "1.0×";
       document.querySelectorAll("[data-range]").forEach((b) => b.classList.toggle("is-active", b.dataset.range === "all"));
       render();
       if (frame) frame.scrollLeft = 0;

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261127o">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261127o">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261127o">
-  <link rel="stylesheet" href="css/style.css?v=20261127n">
+  <link rel="stylesheet" href="css/style.css?v=20261127q">
 </head>
 <body>
   <header class="masthead">
@@ -49,26 +49,17 @@
     <!-- Unified Exploration Navigation + Search -->
     <div class="nav-toolbar" role="region" aria-label="View switcher and search">
       <div class="view-tabs" role="tablist">
-        <button type="button" role="tab" class="tab-btn is-active" id="tab-fig1b" data-view="fig1b" aria-controls="pane-fig1b" aria-selected="true">
+        <button type="button" role="tab" class="tab-btn is-active" id="tab-fig1b" data-view="fig1b" aria-controls="pane-fig1b" aria-selected="true" title="ipTM &amp; D_APEX · 297 proteins">
           <svg class="tab-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 13.5h12M3.5 11V7M6.5 11V4M9.5 11V6M12.5 11V2.5"/></svg>
-          <span class="tab-text">
-            <span class="tab-title">Structural Ranking</span>
-            <span class="tab-desc">ipTM &amp; D<sub>APEX</sub> · 297</span>
-          </span>
+          <span class="tab-title">Structural Ranking</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" id="tab-figs2" data-view="figs2" aria-controls="pane-figs2" aria-selected="false">
+        <button type="button" role="tab" class="tab-btn" id="tab-figs2" data-view="figs2" aria-controls="pane-figs2" aria-selected="false" title="NB-ARC tree, 6 metrics &amp; screening results">
           <svg class="tab-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 8h3M5.5 4v8M5.5 4h3.5M5.5 12h3.5M9 2.5v3M9 2.5h4.5M9 5.5h4.5M9 10.5v3M9 10.5h4.5M9 13.5h4.5"/></svg>
-          <span class="tab-text">
-            <span class="tab-title">Phylogeny &amp; Metrics</span>
-            <span class="tab-desc">NB-ARC tree, 6 metrics &amp; screen</span>
-          </span>
+          <span class="tab-title">Phylogeny &amp; Metrics</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" id="tab-table" data-view="table" aria-controls="pane-table" aria-selected="false">
+        <button type="button" role="tab" class="tab-btn" id="tab-table" data-view="table" aria-controls="pane-table" aria-selected="false" title="Filter &amp; sort all 297 proteins">
           <svg class="tab-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1"/><path d="M2 6h12M2 9.5h12M6.5 6v7.5"/></svg>
-          <span class="tab-text">
-            <span class="tab-title">Candidate Table</span>
-            <span class="tab-desc">Filter &amp; sort all 297</span>
-          </span>
+          <span class="tab-title">Candidate Table</span>
         </button>
       </div>
 
@@ -111,7 +102,6 @@
             </div>
             <div class="zoom-group" role="group" aria-label="Fig 1B horizontal zoom">
               <button type="button" class="btn-tool" id="fig1b-zoom-out" title="Zoom out">−</button>
-              <span class="zoom-readout" id="fig1b-zoom-label">1.0×</span>
               <button type="button" class="btn-tool" id="fig1b-zoom-in" title="Zoom in">+</button>
               <button type="button" class="btn-tool" id="fig1b-zoom-reset" title="Reset view">Reset</button>
             </div>
@@ -150,7 +140,6 @@
             </select>
             <div class="zoom-group" role="group" aria-label="Horizontal zoom">
               <button type="button" class="btn-tool" id="figs2-zoom-out" title="Zoom out">−</button>
-              <span class="zoom-readout" id="figs2-zoom-label">1.0×</span>
               <button type="button" class="btn-tool" id="figs2-zoom-in" title="Zoom in">+</button>
               <button type="button" class="btn-tool" id="figs2-zoom-reset" title="Reset view">Reset</button>
             </div>
@@ -231,10 +220,12 @@
           </div>
 
           <div class="viewer-toolbar">
-            <div class="segmented" role="group" aria-label="Camera orientation">
-              <button type="button" class="seg-btn is-active" data-cam="top">Top</button>
-              <button type="button" class="seg-btn" data-cam="side">Side</button>
-              <button type="button" class="seg-btn" data-cam="reset">Reset</button>
+            <div class="viewer-cam-group">
+              <div class="segmented" role="group" aria-label="Camera orientation">
+                <button type="button" class="seg-btn is-active" data-cam="top">Top</button>
+                <button type="button" class="seg-btn" data-cam="side">Side</button>
+              </div>
+              <button type="button" class="btn-tool" data-cam="reset" title="Reset camera view">Reset</button>
             </div>
             <div class="segmented" role="group" aria-label="Color scheme">
               <button type="button" class="seg-btn is-active" data-color="plddt">pLDDT</button>
@@ -301,7 +292,6 @@
                 <span style="left:0%">0</span><span style="left:32.26%">10</span><span style="left:64.52%">20</span><span style="left:96.77%">30</span>
               </div>
             </div>
-            <div class="pae-hint">Drag to highlight residues in 3D · Decoded from 420×420 PAE PNG</div>
           </div>
 
           <div class="seed-thumbs-label">Compare all 3 replicates (click to switch):</div>
@@ -368,11 +358,11 @@
 
   <script src="vendor/fflate.min.js"></script>
   <script src="vendor/3Dmol-min.js"></script>
-  <script src="js/fig1b.js?v=20261127p"></script>
-  <script src="js/figs2.js?v=20261127n"></script>
+  <script src="js/fig1b.js?v=20261127q"></script>
+  <script src="js/figs2.js?v=20261127q"></script>
   <script src="js/viewer3d.js?v=20261127n"></script>
   <script src="js/pae.js?v=20261127n"></script>
   <script src="js/table.js?v=20261127n"></script>
-  <script src="js/app.js?v=20261127n"></script>
+  <script src="js/app.js?v=20261127q"></script>
 </body>
 </html>

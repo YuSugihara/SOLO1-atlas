@@ -489,7 +489,6 @@
     if (!frame || !treeData) return;
     if (cladeName === "all") {
       zoomScale = 1.0;
-      document.getElementById("figs2-zoom-label").textContent = "1.0×";
       render();
       frame.scrollLeft = 0;
       return;
@@ -499,7 +498,6 @@
 
     const span = cl.xmax - cl.xmin + 1;
     zoomScale = Math.min(5.0, Math.max(1.8, Math.round((296 / Math.max(span, 24)) * 2) / 2));
-    document.getElementById("figs2-zoom-label").textContent = `${zoomScale.toFixed(1)}×`;
     render();
 
     const midPos = (cl.xmin + cl.xmax) / 2;
@@ -554,15 +552,12 @@
       });
     }
 
-    const zLabel = document.getElementById("figs2-zoom-label");
     document.getElementById("figs2-zoom-in")?.addEventListener("click", () => {
       zoomScale = Math.min(5.0, +(zoomScale + 0.5).toFixed(1));
-      if (zLabel) zLabel.textContent = `${zoomScale.toFixed(1)}×`;
       render();
     });
     document.getElementById("figs2-zoom-out")?.addEventListener("click", () => {
       zoomScale = Math.max(1.0, +(zoomScale - 0.5).toFixed(1));
-      if (zLabel) zLabel.textContent = `${zoomScale.toFixed(1)}×`;
       render();
     });
     document.getElementById("figs2-zoom-reset")?.addEventListener("click", () => {
