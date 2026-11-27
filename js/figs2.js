@@ -69,8 +69,7 @@
           ([, lbl, col]) =>
             `<span class="leg-item"><i class="sw-line" style="background:${col}"></i>${lbl}</span>`
         )
-        .join("") +
-      `<span class="leg-item" style="margin-left:auto;color:#4b5563">■ Major ultrafast bootstrap · Scale bar = 0.5 substitutions/site</span>`;
+        .join("");
   }
 
   function render() {

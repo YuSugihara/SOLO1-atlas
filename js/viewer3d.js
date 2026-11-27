@@ -318,7 +318,6 @@
 
       const v = ensureViewer();
       if (!v) return;
-      const prevView = preserveCam && viewer ? v.getView() : null;
       v.clear();
       v.addModel(text, "cif", { doAssembly: false });
 
@@ -350,12 +349,7 @@
       );
 
       applyStyles();
-      if (preserveCam && prevView) {
-        v.setView(prevView);
-        v.render();
-      } else {
-        applyCameraOrientation(currentCamMode);
-      }
+      applyCameraOrientation(currentCamMode);
       v.resize();
       if (spinning) v.spin(getSpinAxis(), 0.6);
     } catch (err) {
