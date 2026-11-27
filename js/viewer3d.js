@@ -125,6 +125,14 @@
     return [x, y, z, w];
   }
 
+  function getSpinAxis() {
+    const n = currentSeed && currentSeed.axes && currentSeed.axes.n;
+    if (n && n.length === 3) {
+      return { x: n[0], y: n[1], z: n[2] };
+    }
+    return "y";
+  }
+
   function applyCameraOrientation(mode) {
     if (!viewer || !currentSeed || !currentSeed.axes) return;
     currentCamMode = mode;
@@ -345,7 +353,7 @@
       applyStyles();
       applyCameraOrientation(preserveCam ? currentCamMode : currentCamMode);
       v.resize();
-      if (spinning) v.spin("y", 0.6);
+      if (spinning) v.spin(getSpinAxis(), 0.6);
     } catch (err) {
       console.error("3Dmol load error:", err);
       if (status) {
@@ -409,7 +417,7 @@
         spinning = !spinning;
         spinBtn.classList.toggle("is-active", spinning);
         spinBtn.setAttribute("aria-pressed", String(spinning));
-        if (viewer) viewer.spin(spinning ? "y" : false, 0.6);
+        if (viewer) viewer.spin(spinning ? getSpinAxis() : false, 0.6);
       });
     }
 
@@ -449,6 +457,12 @@
     setCamera(mode) {
       const btn = document.querySelector(`[data-cam="${mode}"]`);
       if (btn) btn.click();
+    },
+    getViewState() {
+      return {
+        view: viewer ? viewer.getView() : null,
+        axes: currentSeed ? currentSeed.axes : null,
+      };
     },
   };
 })();

@@ -534,8 +534,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127g"),
-        fetch("data/tree.json?v=20261127g"),
+        fetch("data/candidates.json?v=20261127h"),
+        fetch("data/tree.json?v=20261127h"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();
