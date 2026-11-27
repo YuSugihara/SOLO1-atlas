@@ -78,16 +78,30 @@
     // Backbone line
     rects += `<line x1="${padL}" y1="22" x2="${toX(c.full_length).toFixed(1)}" y2="22" stroke="#6B7280" stroke-width="2" />`;
 
-    for (const d of c.domains || []) {
+    const zRank = (d) => {
+      if (d.cat === "DOMAIN") return 2;
+      if (d.name === "LRR") return 0; // draw LRR behind NBARC so overlapping MHD junction shows NBARC cleanly
+      return 1;
+    };
+    const nbEnd = Math.max(
+      0,
+      ...(c.domains || []).filter((d) => d.name === "NBARC").map((d) => d.end)
+    );
+    const orderedDomains = [...(c.domains || [])].sort((a, b) => zRank(a) - zRank(b));
+
+    for (const d of orderedDomains) {
       const x = toX(d.start);
       const w = Math.max(4, toX(d.end) - x);
       const style = d.cat === "DOMAIN" ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
       const lbl = d.cat === "DOMAIN" ? d.name : d.name === "NBARC" ? "NB-ARC" : d.name;
       const tipInfo = `${d.name} (${d.start}–${d.end} aa${d.sig ? " · " + d.sig : ""}${d.ipr ? " · " + d.ipr : ""})`;
       rects += `<g><title>${tipInfo}</title><rect x="${x.toFixed(1)}" y="10" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
-      if (w >= 26) {
-        const shortLbl = lbl.length > 10 && w < 65 ? lbl.slice(0, 9) + "…" : lbl;
-        rects += `<text x="${(x + w / 2).toFixed(1)}" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">${shortLbl}</text>`;
+
+      const visStartX = d.name === "LRR" && nbEnd > d.start && nbEnd < d.end ? toX(nbEnd) : x;
+      const visW = toX(d.end) - visStartX;
+      if (visW >= 26) {
+        const shortLbl = lbl.length > 10 && visW < 65 ? lbl.slice(0, 9) + "…" : lbl;
+        rects += `<text x="${(visStartX + visW / 2).toFixed(1)}" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">${shortLbl}</text>`;
       }
       rects += `</g>`;
     }
@@ -194,8 +208,26 @@
     else if (c.screening_class === "No cell death") badges.push('<span class="pill pill-nocd">No cell death</span>');
     document.getElementById("ins-badges").innerHTML = badges.join("");
 
+    const iprLinks = (c.iprs || []).map(
+      (ipr) =>
+        `<a class="id-link mono-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro">${ipr} ↗</a>`
+    );
+    const iprHtml = iprLinks.length ? ` (${iprLinks.join(", ")})` : "";
+
+    const bifs = c.bifrost || [];
+    let bifHtml = "";
+    if (bifs.length === 1) {
+      bifHtml = ` · <a class="id-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="View this NLR-ID in Bifrost">Bifrost ↗</a>`;
+    } else if (bifs.length > 1) {
+      const bLinks = bifs.map(
+        (b) =>
+          `<a class="id-link mono-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="View ${b.label} in Bifrost">${b.label} ↗</a>`
+      );
+      bifHtml = ` · Bifrost: ${bLinks.join(", ")}`;
+    }
+
     document.getElementById("ins-subtitle").innerHTML =
-      `<em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong>`;
+      `<em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong>${iprHtml}${bifHtml}`;
 
     document.getElementById("ins-3d-sub").textContent =
       `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;
@@ -209,6 +241,16 @@
       }
       if (c.assembly) {
         links.push(`<a href="https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(c.assembly)}/" target="_blank" rel="noopener">${c.assembly} ↗</a>`);
+      }
+      for (const ipr of c.iprs || []) {
+        links.push(`<a href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`);
+      }
+      if (bifs.length === 1) {
+        links.push(`<a href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`);
+      } else {
+        for (const b of bifs) {
+          links.push(`<a href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">Bifrost ${b.label} ↗</a>`);
+        }
       }
       extEl.innerHTML = links.join("");
     }
@@ -321,7 +363,7 @@
       const rankNum = term.startsWith("#") ? term.slice(1) : term;
       const matches = candidates.filter((c) => {
         if (String(c.rank) === rankNum) return true;
-        const hay = `${c.rank} ${c.protein_ID} ${c.alias || ""} ${c.species} ${c.plant_order} ${c.sensor_clade || ""} ${c.is_solo1 ? "solo1" : ""} ${c.integrated_domain} ${c.screening_class || ""}`.toLowerCase();
+        const hay = `${c.rank} ${c.protein_ID} ${c.alias || ""} ${c.species} ${c.plant_order} ${c.sensor_clade || ""} ${c.is_solo1 ? "solo1" : ""} ${c.integrated_domain} ${(c.iprs || []).join(" ")} ${c.screening_class || ""}`.toLowerCase();
         return hay.includes(term);
       }).slice(0, 14);
 
@@ -334,6 +376,7 @@
       drop.innerHTML = matches
         .map((c) => {
           const alias = c.alias && c.alias !== c.protein_ID ? ` <strong>${c.alias}</strong>` : "";
+          const iprStr = c.iprs && c.iprs.length ? ` (${c.iprs[0]})` : "";
           return `
             <div class="search-item" data-id="${c.id}">
               <div class="search-item-main">
@@ -341,7 +384,7 @@
                 <code>${c.protein_ID}</code>${alias}
                 <span><em>${c.species}</em></span>
               </div>
-              <span class="search-item-meta">${c.integrated_domain} · ipTM ${c.metrics.ipTM.toFixed(2)}</span>
+              <span class="search-item-meta">${c.integrated_domain}${iprStr} · ipTM ${c.metrics.ipTM.toFixed(2)}</span>
             </div>`;
         })
         .join("");
@@ -449,8 +492,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127c"),
-        fetch("data/tree.json?v=20261127c"),
+        fetch("data/candidates.json?v=20261127d"),
+        fetch("data/tree.json?v=20261127d"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();

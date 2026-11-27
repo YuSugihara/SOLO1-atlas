@@ -646,6 +646,19 @@ html, body {
   margin-top: 2px;
 }
 
+.id-link,
+.tbl-ext-link {
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 500;
+}
+.id-link:hover,
+.tbl-ext-link:hover { text-decoration: underline; }
+.mono-link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
 .badge-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
 
 .pill {
@@ -1141,7 +1154,7 @@ html, body {
   flex-wrap: wrap;
   margin: 6px 0;
 }
-.ext-ids { font-size: 11.5px; display: flex; gap: 8px; }
+.ext-ids { font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .ext-ids a { color: var(--navy); text-decoration: none; font-weight: 600; }
 .ext-ids a:hover { text-decoration: underline; }
 .seq-pre {

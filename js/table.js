@@ -15,6 +15,8 @@
     { key: "plant_order", label: "Order", num: false },
     { key: "clade_disp", label: "Clade", num: false },
     { key: "integrated_domain", label: "Integrated domain", num: false },
+    { key: "ipr_disp", label: "InterPro", num: false },
+    { key: "bifrost_disp", label: "Bifrost", num: false },
     { key: "ipTM", label: "ipTM", num: true },
     { key: "D_APEX", label: "D_APEX (Å)", num: true },
     { key: "SD_THETA_ROT", label: "σ_θ ROT (°)", num: true },
@@ -29,6 +31,12 @@
       if (c.is_reference) return "Benchmark";
       if (c.is_solo1) return "SOLO1";
       return c.sensor_clade || "—";
+    }
+    if (key === "ipr_disp") {
+      return c.iprs && c.iprs.length ? c.iprs.join(", ") : "—";
+    }
+    if (key === "bifrost_disp") {
+      return c.bifrost && c.bifrost.length ? c.bifrost.map((b) => b.label).join(", ") : "—";
     }
     if (key in c.metrics) return c.metrics[key];
     return c[key] ?? "";
@@ -83,6 +91,27 @@
         const aliasTxt = c.alias && c.alias !== c.protein_ID ? ` <strong>(${c.alias})</strong>` : "";
         const cladeTxt = getVal(c, "clade_disp");
         const sc = c.screening_class || "—";
+        const iprCell =
+          c.iprs && c.iprs.length
+            ? c.iprs
+                .map(
+                  (ipr) =>
+                    `<a class="tbl-ext-link mono-link" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`
+                )
+                .join(", ")
+            : "—";
+        const bifs = c.bifrost || [];
+        const bifCell =
+          bifs.length === 1
+            ? `<a class="tbl-ext-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`
+            : bifs.length > 1
+              ? bifs
+                  .map(
+                    (b) =>
+                      `<a class="tbl-ext-link mono-link" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">${b.label} ↗</a>`
+                  )
+                  .join(", ")
+              : "—";
         return `<tr class="${sel}" data-id="${c.id}">
           <td class="num">${c.rank}</td>
           <td><code>${c.protein_ID}</code>${aliasTxt}</td>
@@ -90,6 +119,8 @@
           <td>${c.plant_order}</td>
           <td>${cladeTxt}</td>
           <td>${c.integrated_domain}</td>
+          <td>${iprCell}</td>
+          <td>${bifCell}</td>
           <td class="num">${c.metrics.ipTM.toFixed(3)}</td>
           <td class="num">${c.metrics.D_APEX.toFixed(2)}</td>
           <td class="num">${c.metrics.SD_THETA_ROT.toFixed(2)}</td>
@@ -113,6 +144,10 @@
         }
         render();
       });
+    });
+
+    host.querySelectorAll("a.tbl-ext-link").forEach((a) => {
+      a.addEventListener("click", (e) => e.stopPropagation());
     });
 
     host.querySelectorAll("tbody tr[data-id]").forEach((tr) => {
