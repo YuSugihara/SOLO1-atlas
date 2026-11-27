@@ -153,12 +153,16 @@
 
     let leavesHtml = "";
     if (c.leaves && c.leaves.wt && c.leaves.dv) {
+      const leafCap =
+        c.screening_stage === "SOLO1 clade follow-up"
+          ? "Representative <em>N. benthamiana</em> leaves (Fig. 2B)."
+          : "Representative <em>N. benthamiana</em> leaves at 4 dpi (Fig. S3).";
       leavesHtml = `
         <div class="leaf-grid">
           <div class="leaf-tile"><img src="${c.leaves.wt}" alt="${c.protein_ID} WT leaf" loading="lazy"><span>WT</span></div>
-          <div class="leaf-tile"><img src="${c.leaves.dv}" alt="${c.protein_ID} DV leaf" loading="lazy"><span>DV (MHD)</span></div>
+          <div class="leaf-tile"><img src="${c.leaves.dv}" alt="${c.protein_ID} DV leaf" loading="lazy"><span>DV</span></div>
         </div>
-        <div style="font-size:11px;color:#4b5563;margin-top:4px">Representative <em>N. benthamiana</em> leaves at 4 dpi (Fig. S3).</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:4px">${leafCap}</div>
       `;
     }
 

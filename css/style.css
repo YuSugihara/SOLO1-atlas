@@ -916,14 +916,19 @@ html, body {
 
 .pae-readout {
   margin-top: 5px;
-  padding: 3px 6px;
+  padding: 0 6px;
+  height: 24px;
+  line-height: 22px;
   background: var(--surface);
   border: 1px solid #eef2f6;
   border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink);
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pae-colorbar {

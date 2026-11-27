@@ -6,7 +6,7 @@
   const PAE_VMAX = 31.0;
   const PAE_STOPS_HEX = ["#087f3a", "#2fa24f", "#74c476", "#c7e9c0", "#f7fcf5"];
   const CHAINS = ["A", "B", "C", "D", "E", "F"];
-  const DEFAULT_READOUT = "Hover or drag on PAE matrix · Reads residue PAE & highlights 3D";
+  const DEFAULT_READOUT = "Hover or drag PAE to inspect / highlight 3D";
 
   // Build exact 255-level RGB LUT matching build_dataset.py
   const LUT = (() => {
