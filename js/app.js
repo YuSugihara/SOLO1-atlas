@@ -379,7 +379,7 @@
     try {
       if (!sequences) {
         pre.textContent = "Loading sequences…";
-        const resp = await fetch("data/sequences.json?v=20261127m");
+        const resp = await fetch("data/sequences.json?v=20261127n");
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         sequences = await resp.json();
       }
@@ -681,8 +681,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127m"),
-        fetch("data/tree.json?v=20261127m"),
+        fetch("data/candidates.json?v=20261127n"),
+        fetch("data/tree.json?v=20261127n"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();
