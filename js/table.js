@@ -64,6 +64,16 @@
     return true;
   }
 
+  let lastVisibleIds = [];
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function render() {
     const host = document.getElementById("table-container");
     if (!host) return;
@@ -80,63 +90,68 @@
       }
       return sortAsc ? cmp : -cmp;
     });
+    lastVisibleIds = filtered.map((c) => c.id);
 
     const ths = COLUMNS.map((col) => {
       const arrow = sortCol === col.key ? (sortAsc ? " ▲" : " ▼") : "";
-      return `<th class="${col.num ? "num" : ""}" data-col="${col.key}">${col.label}${arrow}</th>`;
+      const ariaSort = sortCol === col.key ? (sortAsc ? "ascending" : "descending") : "none";
+      return `<th class="${col.num ? "num" : ""}" data-col="${col.key}" tabindex="0" role="button" aria-sort="${ariaSort}">${col.label}${arrow}</th>`;
     }).join("");
 
-    const rows = filtered
-      .map((c) => {
-        const sel = c.id === selectedId ? " is-selected" : "";
-        const aliasTxt = c.alias && c.alias !== c.protein_ID ? ` <strong>(${c.alias})</strong>` : "";
-        const cladeTxt = getVal(c, "clade_disp");
-        const sc = c.screening_class || "—";
-        const iprCell =
-          c.iprs && c.iprs.length
-            ? `<span class="tbl-chips">${c.iprs
-                .map(
-                  (ipr) =>
-                    `<a class="tbl-ext-link db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`
-                )
-                .join("")}</span>`
-            : "—";
-        const bifs = c.bifrost || [];
-        const bifCell =
-          bifs.length === 1
-            ? `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="Open in Bifrost (${bifs[0].label})">Bifrost ↗</a>`
-            : bifs.length > 1
-              ? `<span class="tbl-chips">${bifs
-                  .map(
-                    (b, i) =>
-                      `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${b.label})">Bifrost #${i + 1} ↗</a>`
-                  )
-                  .join("")}</span>`
-              : "—";
-        return `<tr class="${sel}" data-id="${c.id}">
-          <td class="num">${c.rank}</td>
-          <td><code>${c.protein_ID}</code>${aliasTxt}</td>
-          <td><em>${c.species}</em></td>
-          <td>${c.plant_order}</td>
-          <td>${cladeTxt}</td>
-          <td class="td-domain"><div class="td-domain-text">${c.integrated_domain}</div></td>
-          <td>${iprCell}</td>
-          <td>${bifCell}</td>
-          <td class="num">${c.metrics.ipTM.toFixed(3)}</td>
-          <td class="num">${c.metrics.D_APEX.toFixed(2)}</td>
-          <td class="num">${c.metrics.SD_THETA_ROT.toFixed(2)}</td>
-          <td class="num">${c.metrics.S_PROTO.toFixed(3)}</td>
-          <td class="num">${c.metrics.Sum_CONTACTS.toFixed(1)}</td>
-          <td class="num">${c.metrics.BSA_INT_PROTO.toFixed(1)}</td>
-          <td>${sc}</td>
-        </tr>`;
-      })
-      .join("");
+    const rows =
+      filtered.length === 0
+        ? `<tr class="tbl-empty"><td colspan="15">No matching candidates for the current filters.</td></tr>`
+        : filtered
+            .map((c) => {
+              const sel = c.id === selectedId ? " is-selected" : "";
+              const aliasTxt = c.alias && c.alias !== c.protein_ID ? ` <strong>(${esc(c.alias)})</strong>` : "";
+              const cladeTxt = esc(getVal(c, "clade_disp"));
+              const sc = esc(c.screening_class || "—");
+              const iprCell =
+                c.iprs && c.iprs.length
+                  ? `<span class="tbl-chips">${c.iprs
+                      .map(
+                        (ipr) =>
+                          `<a class="tbl-ext-link db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${esc(ipr)} ↗</a>`
+                      )
+                      .join("")}</span>`
+                  : "—";
+              const bifs = c.bifrost || [];
+              const bifCell =
+                bifs.length === 1
+                  ? `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener" title="Open in Bifrost (${esc(bifs[0].label)})">Bifrost ↗</a>`
+                  : bifs.length > 1
+                    ? `<span class="tbl-chips">${bifs
+                        .map(
+                          (b, i) =>
+                            `<a class="tbl-ext-link db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${esc(b.label)})">Bifrost #${i + 1} ↗</a>`
+                        )
+                        .join("")}</span>`
+                    : "—";
+              return `<tr class="${sel}" data-id="${esc(c.id)}" tabindex="0">
+                <td class="num">${c.rank}</td>
+                <td><code>${esc(c.protein_ID)}</code>${aliasTxt}</td>
+                <td><em>${esc(c.species)}</em></td>
+                <td>${esc(c.plant_order)}</td>
+                <td>${cladeTxt}</td>
+                <td class="td-domain"><div class="td-domain-text">${esc(c.integrated_domain)}</div></td>
+                <td>${iprCell}</td>
+                <td>${bifCell}</td>
+                <td class="num">${c.metrics.ipTM.toFixed(3)}</td>
+                <td class="num">${c.metrics.D_APEX.toFixed(2)}</td>
+                <td class="num">${c.metrics.SD_THETA_ROT.toFixed(2)}</td>
+                <td class="num">${c.metrics.S_PROTO.toFixed(3)}</td>
+                <td class="num">${c.metrics.Sum_CONTACTS.toFixed(1)}</td>
+                <td class="num">${c.metrics.BSA_INT_PROTO.toFixed(1)}</td>
+                <td>${sc}</td>
+              </tr>`;
+            })
+            .join("");
 
     host.innerHTML = `<table class="s1-table"><thead><tr>${ths}</tr></thead><tbody>${rows}</tbody></table>`;
 
     host.querySelectorAll("th[data-col]").forEach((th) => {
-      th.addEventListener("click", () => {
+      const toggleSort = () => {
         const col = th.dataset.col;
         if (sortCol === col) sortAsc = !sortAsc;
         else {
@@ -144,6 +159,13 @@
           sortAsc = col !== "ipTM" && col !== "Sum_CONTACTS" && col !== "BSA_INT_PROTO";
         }
         render();
+      };
+      th.addEventListener("click", toggleSort);
+      th.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSort();
+        }
       });
     });
 
@@ -154,6 +176,13 @@
     host.querySelectorAll("tbody tr[data-id]").forEach((tr) => {
       tr.addEventListener("click", () => {
         if (onSelectCb) onSelectCb(tr.dataset.id);
+      });
+      tr.addEventListener("keydown", (e) => {
+        if (e.target.closest("a.tbl-ext-link")) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (onSelectCb) onSelectCb(tr.dataset.id);
+        }
       });
     });
   }
@@ -172,10 +201,17 @@
     selectedId = id;
     const host = document.getElementById("table-container");
     if (!host) return;
-    host.querySelectorAll("tbody tr").forEach((tr) => {
-      tr.classList.toggle("is-selected", tr.dataset.id === id);
+    let activeTr = null;
+    host.querySelectorAll("tbody tr[data-id]").forEach((tr) => {
+      const match = tr.dataset.id === id;
+      tr.classList.toggle("is-selected", match);
+      if (match) activeTr = tr;
     });
+    const pane = document.getElementById("pane-table");
+    if (activeTr && pane && !pane.hidden) {
+      activeTr.scrollIntoView({ block: "nearest" });
+    }
   }
 
-  window.TableS1 = { init, setSelected, render };
+  window.TableS1 = { init, setSelected, render, getOrderIds: () => lastVisibleIds };
 })();

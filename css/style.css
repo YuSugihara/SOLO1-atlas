@@ -313,7 +313,7 @@ html, body {
 .tab-desc {
   font-size: 10.5px;
   font-weight: 400;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   margin-top: 1px;
   white-space: nowrap;
 }
@@ -367,6 +367,13 @@ html, body {
 .search-item:hover, .search-item.is-hi { background: #edf4f8; }
 .search-item-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .search-item-meta { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
+.search-more {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: var(--surface);
+  text-align: center;
+}
 
 /* Figure stage */
 .figure-stage {
@@ -583,6 +590,9 @@ html, body {
 .s1-table tbody td { padding: 6px 8px; white-space: nowrap; }
 .s1-table tbody td.td-domain { white-space: normal; }
 .td-domain-text { max-width: 300px; line-height: 1.35; overflow-wrap: break-word; }
+.s1-table tbody tr.tbl-empty { cursor: default; }
+.s1-table tbody tr.tbl-empty:hover { background: transparent; }
+.s1-table tbody tr.tbl-empty td { text-align: center; color: var(--ink-muted); padding: 18px 12px; }
 
 /* Inspector */
 .inspector {
@@ -1067,11 +1077,18 @@ html, body {
 
 .pae-grad-ticks {
   grid-column: 2;
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 14px;
   font-family: var(--font-mono);
   font-size: 10px;
 }
+.pae-grad-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.pae-grad-ticks span:first-child { transform: none; }
+.pae-grad-ticks span:last-child { transform: translateX(-100%); }
 
 .seed-thumbs-label {
   font-size: 11.5px;

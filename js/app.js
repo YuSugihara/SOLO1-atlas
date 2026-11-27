@@ -11,17 +11,25 @@
   let selectedId = null;
   let activeRep = 1;
 
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function showTooltip(clientX, clientY, c) {
     const tt = document.getElementById("chart-tooltip");
     if (!tt || !c) return;
-    const alias = c.alias && c.alias !== c.protein_ID ? ` (${c.alias})` : "";
-    const clade = c.is_reference ? "Benchmark" : c.is_solo1 ? "SOLO1 clade" : c.sensor_clade || "—";
-    const scr = c.screening_class || "Not screened";
+    const alias = c.alias && c.alias !== c.protein_ID ? ` (${esc(c.alias)})` : "";
+    const clade = c.is_reference ? "Benchmark" : c.is_solo1 ? "SOLO1 clade" : esc(c.sensor_clade || "—");
+    const scr = esc(c.screening_class || "Not screened");
     tt.innerHTML = `
-      <div class="tt-title">#${c.rank} · ${c.protein_ID}${alias}</div>
-      <div><em>${c.species}</em> · ${c.plant_order}</div>
+      <div class="tt-title">#${c.rank} · ${esc(c.protein_ID)}${alias}</div>
+      <div><em>${esc(c.species)}</em> · ${esc(c.plant_order)}</div>
       <div class="tt-mono">ipTM: ${c.metrics.ipTM.toFixed(3)} · D_APEX: ${c.metrics.D_APEX.toFixed(1)} Å</div>
-      <div>Clade: ${clade} · ID: ${c.integrated_domain}</div>
+      <div>Clade: ${clade} · ID: ${esc(c.integrated_domain)}</div>
       <div>Screen: ${scr}</div>
     `;
     tt.hidden = false;
@@ -34,7 +42,7 @@
     tt.innerHTML = `
       <div class="tt-title">Internal Node · ${nd.n_desc} descendants</div>
       <div class="tt-mono">Ultrafast bootstrap: ${Math.round(nd.bs)}%</div>
-      <div>Order consensus: ${nd.order_group}</div>
+      <div>Order consensus: ${esc(nd.order_group)}</div>
     `;
     tt.hidden = false;
     positionTooltip(tt, clientX, clientY);
@@ -59,12 +67,6 @@
   function renderDomainSvg(c) {
     const host = document.getElementById("domain-svg-host");
     if (!host) return;
-    const esc = (s) =>
-      String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
 
     const W = 440;
     const H = 68;
@@ -97,8 +99,9 @@
     const idDomains = (c.domains || [])
       .filter((d) => d.cat === "DOMAIN")
       .sort((a, b) => a.start - b.start);
-    const idCount = idDomains.length;
-    const idIndexMap = new Map(idDomains.map((d, i) => [d, i + 1]));
+    const bifDomains = idDomains.filter((d) => d.source === "Bifrost");
+    const bifCount = bifDomains.length;
+    const bifIndexMap = new Map(bifDomains.map((d, i) => [d, i + 1]));
     const narrowXs = idDomains
       .filter((d) => Math.max(4, toX(d.end) - toX(d.start)) < 15)
       .map((d) => toX(d.start) + Math.max(4, toX(d.end) - toX(d.start)) / 2);
@@ -111,25 +114,30 @@
       const x = toX(d.start);
       const w = Math.max(4, toX(d.end) - x);
       const isId = d.cat === "DOMAIN";
+      const isBif = isId && d.source === "Bifrost";
+      const isExtraNlrt = isId && !isBif && bifCount > 0;
       const style = isId ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
       const lbl = isId ? "ID" : d.name === "NBARC" ? "NB-ARC" : d.name;
-      const idx = isId ? idIndexMap.get(d) || 1 : 0;
+      const idx = isBif ? bifIndexMap.get(d) || 1 : 0;
       const metaParts = [];
-      if (isId && d.source === "Bifrost") {
-        metaParts.push(idCount > 1 ? `Bifrost #${idx}` : "Bifrost");
+      if (isBif) {
+        metaParts.push(bifCount > 1 ? `Bifrost #${idx}` : "Bifrost");
+      } else if (isExtraNlrt) {
+        metaParts.push("NLRtracker");
       }
       metaParts.push(`${d.start}–${d.end} aa`);
       if (d.sig) metaParts.push(d.sig);
       if (d.ipr) metaParts.push(d.ipr);
-      if (isId && d.bifrost_id) metaParts.push("Click to open in Bifrost ↗");
+      if (isBif && d.bifrost_id) metaParts.push("Click to open in Bifrost ↗");
       const meta = metaParts.join(" · ");
-      const cursor = isId && d.bifrost_id ? "pointer" : "default";
-      const bifAttr = isId && d.bifrost_id ? ` data-bifrost-id="${esc(d.bifrost_id)}"` : "";
+      const cursor = isBif && d.bifrost_id ? "pointer" : "default";
+      const bifAttr = isBif && d.bifrost_id ? ` data-bifrost-id="${esc(d.bifrost_id)}" tabindex="0" role="link" aria-label="${esc(d.name)} (${esc(meta)})"` : "";
+      const rectExtra = isExtraNlrt ? ' fill-opacity="0.65" stroke-dasharray="3 2"' : "";
 
-      rects += `<g class="dom-box" data-dom-name="${esc(d.name)}" data-dom-meta="${esc(meta)}"${bifAttr} style="cursor:${cursor}"><rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
+      rects += `<g class="dom-box" data-dom-name="${esc(d.name)}" data-dom-meta="${esc(meta)}"${bifAttr} style="cursor:${cursor}"><rect x="${x.toFixed(1)}" y="14" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1"${rectExtra} />`;
 
       if (isId) {
-        if (idCount === 1) {
+        if (!isBif || bifCount === 1) {
           if (w >= 16) {
             rects += `<text x="${(x + w / 2).toFixed(1)}" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">ID</text>`;
           } else {
@@ -182,12 +190,27 @@
       g.addEventListener("mousemove", show);
       g.addEventListener("mouseleave", hideTooltip);
       if (g.dataset.bifrostId) {
-        g.addEventListener("click", () => {
+        const openBif = () => {
           window.open(
             `https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(g.dataset.bifrostId)}`,
             "_blank",
             "noopener"
           );
+        };
+        g.addEventListener("click", openBif);
+        g.addEventListener("focus", () => {
+          if (!tt) return;
+          const r = g.getBoundingClientRect();
+          tt.innerHTML = `<div class="tt-title">${esc(g.dataset.domName)}</div><div class="tt-mono">${esc(g.dataset.domMeta)}</div>`;
+          tt.hidden = false;
+          positionTooltip(tt, r.left + r.width / 2, r.bottom);
+        });
+        g.addEventListener("blur", hideTooltip);
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openBif();
+          }
         });
       }
     });
@@ -219,7 +242,7 @@
         .join("") +
       `<div class="metric-row is-composite">
         <span class="m-name">Priority score</span>
-        <span style="font-size:10.5px;color:#4b5563">0.7×ipTM + 0.3×D_APEX</span>
+        <span style="font-size:10.5px;color:#4b5563">0.7×ipTM rank + 0.3×D_APEX rank</span>
         <span class="m-val">${c.weighted_score.toFixed(2)}</span>
         <span class="m-rank">#${c.rank}</span>
       </div>`;
@@ -250,8 +273,8 @@
           : "Representative <em>N. benthamiana</em> leaves at 4 dpi (Fig. S3).";
       leavesHtml = `
         <div class="leaf-grid">
-          <div class="leaf-tile"><img src="${c.leaves.wt}" alt="${c.protein_ID} WT leaf" loading="lazy"><span>WT</span></div>
-          <div class="leaf-tile"><img src="${c.leaves.dv}" alt="${c.protein_ID} DV leaf" loading="lazy"><span>DV</span></div>
+          <div class="leaf-tile"><img src="${esc(c.leaves.wt)}" alt="${esc(c.protein_ID)} WT leaf" loading="lazy"><span>WT</span></div>
+          <div class="leaf-tile"><img src="${esc(c.leaves.dv)}" alt="${esc(c.protein_ID)} DV leaf" loading="lazy"><span>DV</span></div>
         </div>
         <div style="font-size:11px;color:#4b5563;margin-top:4px">${leafCap}</div>
       `;
@@ -259,7 +282,7 @@
 
     host.innerHTML = `
       <div class="screening-card">
-        <div><strong>Outcome:</strong> ${c.screening_class} (${c.wt_autoactivity || "—"})</div>
+        <div><strong>Outcome:</strong> ${esc(c.screening_class)} (${esc(c.wt_autoactivity || "—")})</div>
         <div><strong>Stage:</strong> ${stageTxt}</div>
         ${leavesHtml}
       </div>
@@ -289,11 +312,11 @@
     let iprHtml = "";
     if (iprs.length === 1) {
       const ipr = iprs[0];
-      iprHtml = `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro"><span class="db-chip-k">InterPro</span> ${ipr} ↗</a>`;
+      iprHtml = `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro"><span class="db-chip-k">InterPro</span> ${esc(ipr)} ↗</a>`;
     } else if (iprs.length > 1) {
       const iLinks = iprs.map(
         (ipr) =>
-          `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${ipr} in EBI InterPro">${ipr} ↗</a>`
+          `<a class="db-chip db-chip-ipr" href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener" title="View ${esc(ipr)} in EBI InterPro">${esc(ipr)} ↗</a>`
       );
       iprHtml = `<span class="db-link-group"><span class="db-group-lbl">InterPro:</span>${iLinks.join("")}</span>`;
     }
@@ -305,7 +328,7 @@
     } else if (bifs.length > 1) {
       const bLinks = bifs.map(
         (b, i) =>
-          `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${b.label})">#${i + 1} ↗</a>`
+          `<a class="db-chip db-chip-bifrost" href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener" title="Open in Bifrost (${esc(b.label)})">#${i + 1} ↗</a>`
       );
       bifHtml = `<span class="db-link-group"><span class="db-group-lbl">Bifrost:</span>${bLinks.join("")}</span>`;
     }
@@ -314,7 +337,7 @@
     const dbWrap = dbChips ? ` <span class="ins-db-links">${dbChips}</span>` : "";
 
     document.getElementById("ins-subtitle").innerHTML =
-      `<span><em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong></span>${dbWrap}`;
+      `<span><em>${esc(c.species)}</em> · ${esc(c.plant_order)} · Integrated domain: <strong>${esc(c.integrated_domain)}</strong></span>${dbWrap}`;
 
     document.getElementById("ins-3d-sub").textContent =
       `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;
@@ -332,16 +355,16 @@
         links.push(`<a href="https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(c.protein_ID)}" target="_blank" rel="noopener">NCBI Protein ↗</a>`);
       }
       if (c.assembly) {
-        links.push(`<a href="https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(c.assembly)}/" target="_blank" rel="noopener">${c.assembly} ↗</a>`);
+        links.push(`<a href="https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(c.assembly)}/" target="_blank" rel="noopener">${esc(c.assembly)} ↗</a>`);
       }
       for (const ipr of c.iprs || []) {
-        links.push(`<a href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${ipr} ↗</a>`);
+        links.push(`<a href="https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(ipr)}/" target="_blank" rel="noopener">${esc(ipr)} ↗</a>`);
       }
       if (bifs.length === 1) {
         links.push(`<a href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(bifs[0].id)}" target="_blank" rel="noopener">Bifrost ↗</a>`);
       } else {
         for (const b of bifs) {
-          links.push(`<a href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">Bifrost ${b.label} ↗</a>`);
+          links.push(`<a href="https://amiralito.github.io/bifrost/#/id/${encodeURIComponent(b.id)}" target="_blank" rel="noopener">Bifrost ${esc(b.label)} ↗</a>`);
         }
       }
       extEl.innerHTML = links.join("");
@@ -352,13 +375,22 @@
     const det = document.getElementById("seq-details");
     const pre = document.getElementById("seq-pre");
     if (!det || !pre || !det.open) return;
-    if (!sequences) {
-      pre.textContent = "Loading sequences…";
-      const resp = await fetch("data/sequences.json");
-      sequences = await resp.json();
+    const reqId = c.id;
+    try {
+      if (!sequences) {
+        pre.textContent = "Loading sequences…";
+        const resp = await fetch("data/sequences.json?v=20261127m");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        sequences = await resp.json();
+      }
+      if (selectedId !== reqId) return;
+      const seq = sequences[c.protein_ID] || "";
+      pre.textContent = `>${c.protein_ID} | ${c.species} | AF3_${c.af3_start}-${c.af3_end}\n${seq}`;
+    } catch (err) {
+      if (selectedId === reqId) {
+        pre.textContent = `Failed to load sequence (${err.message})`;
+      }
     }
-    const seq = sequences[c.protein_ID] || "";
-    pre.textContent = `>${c.protein_ID} | ${c.species} | AF3_${c.af3_start}-${c.af3_end}\n${seq}`;
   }
 
   function updateHash() {
@@ -415,13 +447,17 @@
   }
 
   function stepCandidate(delta) {
-    const order =
-      activeView === "figs2" && window.FigS2
-        ? window.FigS2.getTipOrderIds()
-        : candidates.map((c) => c.id);
+    let order;
+    if (activeView === "figs2" && window.FigS2) {
+      order = window.FigS2.getTipOrderIds();
+    } else if (activeView === "table" && window.TableS1?.getOrderIds) {
+      const tblIds = window.TableS1.getOrderIds();
+      order = tblIds.length ? tblIds : candidates.map((c) => c.id);
+    } else {
+      order = candidates.map((c) => c.id);
+    }
     const idx = order.indexOf(selectedId);
-    if (idx < 0) return;
-    const nextIdx = (idx + delta + order.length) % order.length;
+    const nextIdx = idx < 0 ? 0 : (idx + delta + order.length) % order.length;
     selectCandidate(order[nextIdx], activeRep, false);
   }
 
@@ -445,19 +481,45 @@
     const drop = document.getElementById("search-dropdown");
     if (!input || !drop) return;
 
+    let hiIdx = -1;
+    let suppressFocus = false;
+
+    function updateHi() {
+      const items = drop.querySelectorAll(".search-item[data-id]");
+      items.forEach((el, i) => {
+        el.classList.toggle("is-hi", i === hiIdx);
+        if (i === hiIdx) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function pickItem(row) {
+      if (!row) return;
+      suppressFocus = true;
+      drop.hidden = true;
+      drop.innerHTML = "";
+      hiIdx = -1;
+      selectCandidate(row.dataset.id, activeRep, false);
+      input.blur();
+      setTimeout(() => {
+        suppressFocus = false;
+      }, 200);
+    }
+
     function runQuery(q) {
       const term = q.trim().toLowerCase();
+      hiIdx = -1;
       if (!term) {
         drop.hidden = true;
         drop.innerHTML = "";
         return;
       }
       const rankNum = term.startsWith("#") ? term.slice(1) : term;
-      const matches = candidates.filter((c) => {
+      const allMatches = candidates.filter((c) => {
         if (String(c.rank) === rankNum) return true;
         const hay = `${c.rank} ${c.protein_ID} ${c.alias || ""} ${c.species} ${c.plant_order} ${c.sensor_clade || ""} ${c.is_solo1 ? "solo1" : ""} ${c.integrated_domain} ${(c.iprs || []).join(" ")} ${c.screening_class || ""}`.toLowerCase();
         return hay.includes(term);
-      }).slice(0, 14);
+      });
+      const matches = allMatches.slice(0, 14);
 
       if (!matches.length) {
         drop.innerHTML = '<div class="search-item"><span>No matching protein found</span></div>';
@@ -465,38 +527,68 @@
         return;
       }
 
-      drop.innerHTML = matches
-        .map((c) => {
-          const alias = c.alias && c.alias !== c.protein_ID ? ` <strong>${c.alias}</strong>` : "";
-          const iprStr = c.iprs && c.iprs.length ? ` (${c.iprs[0]})` : "";
-          return `
-            <div class="search-item" data-id="${c.id}">
-              <div class="search-item-main">
-                <span class="chip-rank">#${c.rank}</span>
-                <code>${c.protein_ID}</code>${alias}
-                <span><em>${c.species}</em></span>
-              </div>
-              <span class="search-item-meta">${c.integrated_domain}${iprStr} · ipTM ${c.metrics.ipTM.toFixed(2)}</span>
-            </div>`;
-        })
-        .join("");
+      const moreHtml =
+        allMatches.length > 14
+          ? `<div class="search-more">Showing 14 of ${allMatches.length} matches — type more to narrow</div>`
+          : "";
+
+      drop.innerHTML =
+        matches
+          .map((c) => {
+            const alias = c.alias && c.alias !== c.protein_ID ? ` <strong>${esc(c.alias)}</strong>` : "";
+            const iprStr = c.iprs && c.iprs.length ? ` (${esc(c.iprs[0])})` : "";
+            return `
+              <div class="search-item" data-id="${esc(c.id)}">
+                <div class="search-item-main">
+                  <span class="chip-rank">#${c.rank}</span>
+                  <code>${esc(c.protein_ID)}</code>${alias}
+                  <span><em>${esc(c.species)}</em></span>
+                </div>
+                <span class="search-item-meta">${esc(c.integrated_domain)}${iprStr} · ipTM ${c.metrics.ipTM.toFixed(2)}</span>
+              </div>`;
+          })
+          .join("") + moreHtml;
       drop.hidden = false;
 
       drop.querySelectorAll(".search-item[data-id]").forEach((row) => {
-        row.addEventListener("click", () => {
-          selectCandidate(row.dataset.id, activeRep, false);
-          drop.hidden = true;
-          input.blur();
-        });
+        row.addEventListener("click", () => pickItem(row));
       });
     }
 
-    input.addEventListener("input", () => runQuery(input.value));
+    input.addEventListener("input", () => {
+      suppressFocus = false;
+      runQuery(input.value);
+    });
     input.addEventListener("focus", () => {
-      if (input.value.trim()) runQuery(input.value);
+      if (!suppressFocus && input.value.trim()) runQuery(input.value);
+    });
+    input.addEventListener("keydown", (e) => {
+      const items = drop.querySelectorAll(".search-item[data-id]");
+      if (e.key === "Escape") {
+        drop.hidden = true;
+        hiIdx = -1;
+        input.blur();
+        return;
+      }
+      if (drop.hidden || !items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        hiIdx = (hiIdx + 1) % items.length;
+        updateHi();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        hiIdx = hiIdx <= 0 ? items.length - 1 : hiIdx - 1;
+        updateHi();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        pickItem(items[hiIdx >= 0 ? hiIdx : 0]);
+      }
     });
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrap")) drop.hidden = true;
+      if (!e.target.closest(".search-wrap")) {
+        drop.hidden = true;
+        hiIdx = -1;
+      }
     });
   }
 
@@ -548,9 +640,14 @@
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
-      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
-        if (e.key === "Escape") document.activeElement.blur();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const ae = document.activeElement;
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(ae?.tagName)) {
+        if (e.key === "Escape") ae.blur();
         return;
+      }
+      if (["BUTTON", "A"].includes(ae?.tagName) || ae?.getAttribute("role") === "tab") {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") return;
       }
       if (e.key === "ArrowLeft") { e.preventDefault(); stepCandidate(-1); }
       else if (e.key === "ArrowRight") { e.preventDefault(); stepCandidate(1); }
@@ -584,8 +681,8 @@
   async function boot() {
     try {
       const [candResp, treeResp] = await Promise.all([
-        fetch("data/candidates.json?v=20261127l"),
-        fetch("data/tree.json?v=20261127l"),
+        fetch("data/candidates.json?v=20261127m"),
+        fetch("data/tree.json?v=20261127m"),
       ]);
       if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
       candidates = await candResp.json();
@@ -619,6 +716,15 @@
       const initial = parseHash();
       switchView(initial.view);
       selectCandidate(byAnyId.has(initial.id) ? initial.id : candidates[0].id, initial.rep, false);
+
+      window.addEventListener("hashchange", () => {
+        const next = parseHash();
+        if (next.view !== activeView) switchView(next.view);
+        const target = byAnyId.has(next.id) ? byAnyId.get(next.id) : candidates[0];
+        if (target && (target.id !== selectedId || next.rep !== activeRep)) {
+          selectCandidate(target.id, next.rep, false);
+        }
+      });
     } catch (err) {
       console.error(err);
       const st = document.getElementById("viewer-status");

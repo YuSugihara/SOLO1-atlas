@@ -24,13 +24,12 @@
     OTHER: "#969EA8",
   };
 
-  const cache = new Map(); // key -> { text, rawBytes }
-  const CACHE_LIMIT = 30;
+  const cache = new Map(); // key -> Uint8Array (raw gzip-decompressed CIF bytes)
+  const CACHE_LIMIT = 15;
 
   let viewer = null;
   let currentCandidate = null;
   let currentSeed = null;
-  let currentCifText = null;
   let currentColorMode = "plddt";
   let currentCamMode = "top";
   let showOleic = false;
@@ -83,14 +82,13 @@
       const gzAb = await resp.arrayBuffer();
       rawBytes = window.fflate.gunzipSync(new Uint8Array(gzAb));
     }
-    const text = new TextDecoder("utf-8").decode(rawBytes);
-    const entry = { text, rawBytes };
-    cache.set(url, entry);
+    const rawBytes_arr = rawBytes;
+    cache.set(url, rawBytes_arr);
     if (cache.size > CACHE_LIMIT) {
       const oldestKey = cache.keys().next().value;
       cache.delete(oldestKey);
     }
-    return entry;
+    return rawBytes_arr;
   }
 
   // Convert 3x3 rotation matrix R (row-major, columns are mapped target axes) to quaternion [qx, qy, qz, qw]
@@ -138,8 +136,8 @@
     currentCamMode = mode;
     const { center, u, v, n } = currentSeed.axes;
 
-    // Reset zoom around protein chains A-F first so zoom scalar matches molecule scale
-    viewer.zoomTo({ chain: ["A", "B", "C", "D", "E", "F"] });
+    // Reset zoom around protein chains A-F (include ligands when oleic acids are visible)
+    viewer.zoomTo(showOleic ? {} : { chain: ["A", "B", "C", "D", "E", "F"] });
     const baseView = viewer.getView();
     const zoom = baseView[3];
     const cx = baseView[0];
@@ -314,12 +312,13 @@
     if (readout) readout.textContent = "Hover or tap residue for pLDDT";
 
     try {
-      const { text } = await gunzipToBytes(seedObj.cif_gz);
+      const rawBytes = await gunzipToBytes(seedObj.cif_gz);
       if (mySeq !== loadSeq) return; // superseded by newer click
-      currentCifText = text;
+      const text = new TextDecoder("utf-8").decode(rawBytes);
 
       const v = ensureViewer();
       if (!v) return;
+      const prevView = preserveCam && viewer ? v.getView() : null;
       v.clear();
       v.addModel(text, "cif", { doAssembly: false });
 
@@ -351,10 +350,16 @@
       );
 
       applyStyles();
-      applyCameraOrientation(preserveCam ? currentCamMode : currentCamMode);
+      if (preserveCam && prevView) {
+        v.setView(prevView);
+        v.render();
+      } else {
+        applyCameraOrientation(currentCamMode);
+      }
       v.resize();
       if (spinning) v.spin(getSpinAxis(), 0.6);
     } catch (err) {
+      if (mySeq !== loadSeq) return;
       console.error("3Dmol load error:", err);
       if (status) {
         status.textContent = `Failed to load 3D structure (${err.message})`;
@@ -426,7 +431,7 @@
       dlBtn.addEventListener("click", async () => {
         if (!currentCandidate || !currentSeed) return;
         try {
-          const { rawBytes } = await gunzipToBytes(currentSeed.cif_gz);
+          const rawBytes = await gunzipToBytes(currentSeed.cif_gz);
           const blob = new Blob([rawBytes], { type: "chemical/x-cif" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");

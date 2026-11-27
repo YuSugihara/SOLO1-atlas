@@ -378,6 +378,7 @@
       y2: treeBottom + 2,
       stroke: "#111827",
       "stroke-width": 1.1,
+      "pointer-events": "none",
       visibility: "hidden",
     });
     svg.appendChild(hoverLine);

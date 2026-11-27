@@ -339,7 +339,7 @@
     }
 
     const getFrac = (e) => {
-      const rect = wrap.getBoundingClientRect();
+      const rect = (img || wrap).getBoundingClientRect();
       return {
         fx: Math.min(0.9999, Math.max(0, (e.clientX - rect.left) / rect.width)),
         fy: Math.min(0.9999, Math.max(0, (e.clientY - rect.top) / rect.height)),
@@ -478,27 +478,36 @@
     renderTopHeaders(activeSeed);
 
     if (thumbsEl) {
-      thumbsEl.innerHTML = candidate.seeds
-        .map((s) => {
-          const active = s.rep === rep ? " is-active" : "";
-          const clash = s.has_clash ? " · clash" : "";
-          return `
-            <button type="button" class="seed-thumb${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}" title="Replicate ${s.rep} · AF3 seed ${s.seed} · pTM ${s.ptm.toFixed(2)}">
-              <img src="${s.pae_png}" alt="Rep ${s.rep} PAE thumbnail" loading="lazy">
-              <div class="seed-thumb-cap">
-                <span class="seed-thumb-rep">Rep ${s.rep}</span>
-                <span class="seed-thumb-score">ipTM ${s.iptm.toFixed(2)}${clash}</span>
-              </div>
-            </button>`;
-        })
-        .join("");
-
-      thumbsEl.querySelectorAll(".seed-thumb").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const r = Number(btn.dataset.rep);
-          if (onSeedChangeCb) onSeedChangeCb(r);
+      const existing = thumbsEl.querySelectorAll(".seed-thumb");
+      if (sameProtein && existing.length === candidate.seeds.length) {
+        existing.forEach((btn) => {
+          const isAct = Number(btn.dataset.rep) === rep;
+          btn.classList.toggle("is-active", isAct);
+          btn.setAttribute("aria-selected", String(isAct));
         });
-      });
+      } else {
+        thumbsEl.innerHTML = candidate.seeds
+          .map((s) => {
+            const active = s.rep === rep ? " is-active" : "";
+            const clash = s.has_clash ? " · clash" : "";
+            return `
+              <button type="button" class="seed-thumb${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}" title="Replicate ${s.rep} · AF3 seed ${s.seed} · pTM ${s.ptm.toFixed(2)}">
+                <img src="${s.pae_png}" alt="Rep ${s.rep} PAE thumbnail" loading="lazy">
+                <div class="seed-thumb-cap">
+                  <span class="seed-thumb-rep">Rep ${s.rep}</span>
+                  <span class="seed-thumb-score">ipTM ${s.iptm.toFixed(2)}${clash}</span>
+                </div>
+              </button>`;
+          })
+          .join("");
+
+        thumbsEl.querySelectorAll(".seed-thumb").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const r = Number(btn.dataset.rep);
+            if (onSeedChangeCb) onSeedChangeCb(r);
+          });
+        });
+      }
     }
   }
 
