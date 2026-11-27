@@ -13,7 +13,6 @@
     DV: "#D0242A",
     AUTO: "#009E73",
     NOCD: "#64748B",
-    GUIDE: "#374151",
     BASELINE: "#D2D6DC",
   };
 
@@ -75,18 +74,16 @@
 
     // Top spine & ticks
     svg.appendChild(el("line", { x1: x0, y1: yAxis, x2: x1, y2: yAxis, stroke: "#1A1A1A", "stroke-width": 0.9 }));
-    const highlightRanks = [1, 18, 128, 297].filter((r) => r <= maxRank);
     const baseTicks =
       maxRank === 50
-        ? [1, 10, 18, 25, 35, 50]
+        ? [1, 10, 20, 30, 40, 50]
         : maxRank === 100
-        ? [1, 18, 25, 50, 75, 100]
-        : [1, 18, 50, 100, 128, 150, 200, 250, 297];
+        ? [1, 25, 50, 75, 100]
+        : [1, 50, 100, 150, 200, 250, 297];
 
     for (const t of baseTicks) {
       const tx = rankToX(t);
-      const isHi = highlightRanks.includes(t);
-      svg.appendChild(el("line", { x1: tx, y1: yAxis - 4, x2: tx, y2: yAxis, stroke: isHi ? "#111827" : "#4B5563", "stroke-width": isHi ? 1.2 : 0.8 }));
+      svg.appendChild(el("line", { x1: tx, y1: yAxis - 4, x2: tx, y2: yAxis, stroke: "#4B5563", "stroke-width": 0.8 }));
       svg.appendChild(
         el(
           "text",
@@ -94,9 +91,9 @@
             x: tx,
             y: yAxis - 7,
             "text-anchor": "middle",
-            "font-size": isHi ? 11 : 10,
-            "font-weight": isHi ? "700" : "400",
-            fill: isHi ? "#111827" : "#4B5563",
+            "font-size": 10,
+            "font-weight": "500",
+            fill: "#374151",
           },
           String(t)
         )
@@ -167,21 +164,6 @@
           svg.appendChild(el("circle", { cx, cy: yScr, r: 2.5, fill: "#FFFFFF", stroke: COLORS.NOCD, "stroke-width": 1.0 }));
         }
       }
-    }
-
-    // Dashed vertical reference guides (#1, #18, #128, #297)
-    for (const r of highlightRanks) {
-      const gx = rankToX(r);
-      svg.appendChild(el("line", {
-        x1: gx,
-        y1: yAxis,
-        x2: gx,
-        y2: H - 6,
-        stroke: COLORS.GUIDE,
-        "stroke-width": 1.0,
-        "stroke-dasharray": "3 2.5",
-        opacity: 0.78,
-      }));
     }
 
     // Selection highlight band (drawn above bars & clade lanes)
