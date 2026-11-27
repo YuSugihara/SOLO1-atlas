@@ -1103,10 +1103,23 @@ html, body {
   border: 1px solid #333;
 }
 .seed-thumb-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 4px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.seed-thumb-rep {
+  font-size: 11px;
+  font-weight: 700;
+}
+.seed-thumb-score {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  margin-top: 3px;
-  color: var(--ink);
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 /* Column 3: Metrics, Domains & Screening */

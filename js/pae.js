@@ -462,7 +462,6 @@
     clearFrom3D();
     hideHoverGuides();
 
-    const tabsEl = document.getElementById("seed-tabs");
     const thumbsEl = document.getElementById("seed-thumbs");
     const paeImg = document.getElementById("pae-img");
     const paeSub = document.getElementById("ins-pae-sub");
@@ -478,38 +477,18 @@
     }
     renderTopHeaders(activeSeed);
 
-    if (tabsEl) {
-      tabsEl.innerHTML = candidate.seeds
-        .map((s) => {
-          const active = s.rep === rep ? " is-active" : "";
-          return `
-            <button type="button" class="seed-tab${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}" title="Replicate ${s.rep} (AF3 random seed: ${s.seed})">
-              <div class="seed-tab-top">
-                <span>Rep ${s.rep}</span>
-                <span>ipTM ${s.iptm.toFixed(2)}</span>
-              </div>
-              <div class="seed-tab-sub">pTM ${s.ptm.toFixed(2)}${s.has_clash ? " · clash" : ""}</div>
-            </button>`;
-        })
-        .join("");
-
-      tabsEl.querySelectorAll(".seed-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const r = Number(btn.dataset.rep);
-          if (onSeedChangeCb) onSeedChangeCb(r);
-        });
-      });
-    }
-
     if (thumbsEl) {
       thumbsEl.innerHTML = candidate.seeds
         .map((s) => {
           const active = s.rep === rep ? " is-active" : "";
           const clash = s.has_clash ? " · clash" : "";
           return `
-            <button type="button" class="seed-thumb${active}" data-rep="${s.rep}">
+            <button type="button" class="seed-thumb${active}" data-rep="${s.rep}" role="tab" aria-selected="${s.rep === rep}" title="Replicate ${s.rep} · AF3 seed ${s.seed} · pTM ${s.ptm.toFixed(2)}">
               <img src="${s.pae_png}" alt="Rep ${s.rep} PAE thumbnail" loading="lazy">
-              <div class="seed-thumb-cap">Rep ${s.rep} · ipTM ${s.iptm.toFixed(2)}${clash}</div>
+              <div class="seed-thumb-cap">
+                <span class="seed-thumb-rep">Rep ${s.rep}</span>
+                <span class="seed-thumb-score">ipTM ${s.iptm.toFixed(2)}${clash}</span>
+              </div>
             </button>`;
         })
         .join("");
