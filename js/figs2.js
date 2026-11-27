@@ -188,7 +188,8 @@
     svg.appendChild(el("text", { x: x0 - 11, y: yNocd + 3.5, "text-anchor": "end", "font-size": 8.8, fill: "#333333" }, "No cell death (23)"));
     svg.appendChild(el("text", { x: 6, y: yAuto + 3.5, "text-anchor": "start", "font-size": 10.5, "font-weight": "600", fill: "#111827" }, "Cell death"));
 
-    const gCd = el("g", {});
+    const gCdLines = el("g", {});
+    const gCdMarkers = el("g", {});
     for (const tip of treeData.tips) {
       const cand = byPid.get(tip.protein_ID);
       if (!cand || cand.screening_stage !== "structural ranking") continue;
@@ -209,7 +210,7 @@
       }
 
       // Connector line down to tree tip
-      gCd.appendChild(el("line", {
+      gCdLines.appendChild(el("line", {
         x1: cx,
         y1: cy,
         x2: cx,
@@ -224,7 +225,7 @@
       for (const py of [cy, tipY]) {
         if (cand.screening_class === "DV-dependent cell death") {
           const sz = isRank12 ? 5.2 : 3.7;
-          gCd.appendChild(el("polygon", {
+          gCdMarkers.appendChild(el("polygon", {
             points: `${cx - sz},${py - sz * 0.85} ${cx + sz},${py - sz * 0.85} ${cx},${py + sz * 0.95}`,
             fill: CD_DV_COL,
             stroke: isRank12 ? "#111111" : "#FFFFFF",
@@ -232,7 +233,7 @@
             opacity: op,
           }));
         } else if (cand.screening_class === "Autoactive") {
-          gCd.appendChild(el("circle", {
+          gCdMarkers.appendChild(el("circle", {
             cx,
             cy: py,
             r: 3.7,
@@ -242,7 +243,7 @@
             opacity: op,
           }));
         } else {
-          gCd.appendChild(el("circle", {
+          gCdMarkers.appendChild(el("circle", {
             cx,
             cy: py,
             r: 2.3,
@@ -254,9 +255,8 @@
         }
       }
     }
-    svg.appendChild(gCd);
 
-    // 3. Clade background washes
+    // 3. Clade background washes (bottommost layer behind connectors, branches & markers)
     for (const cl of treeData.clades) {
       const cx0 = x0 + (cl.xmin - 1) * colW;
       const cw = (cl.xmax - cl.xmin + 1) * colW;
@@ -276,6 +276,8 @@
         fill: "#222222",
       }, cl.clade));
     }
+
+    svg.appendChild(gCdLines);
 
     // 4. Upward phylogeny branches
     const nodeById = new Map(treeData.nodes.map((n) => [n.node, n]));
@@ -297,6 +299,7 @@
       }));
     }
     svg.appendChild(gTree);
+    svg.appendChild(gCdMarkers);
 
     // 5. Bootstrap squares & labels + internal node hover targets
     const gBs = el("g", {});
