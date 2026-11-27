@@ -1,0 +1,491 @@
+/* Main controller for SOLO1 Structural Screening Atlas */
+(function () {
+  "use strict";
+
+  let candidates = [];
+  let treeData = null;
+  let sequences = null;
+  let byAnyId = new Map();
+
+  let activeView = "fig1b"; // 'fig1b' | 'figs2' | 'table'
+  let selectedId = null;
+  let activeRep = 1;
+
+  function showTooltip(clientX, clientY, c) {
+    const tt = document.getElementById("chart-tooltip");
+    if (!tt || !c) return;
+    const alias = c.alias && c.alias !== c.protein_ID ? ` (${c.alias})` : "";
+    const clade = c.is_reference ? "Benchmark" : c.is_solo1 ? "SOLO1 clade" : c.sensor_clade || "—";
+    const scr = c.screening_class || "Not screened";
+    tt.innerHTML = `
+      <div class="tt-title">#${c.rank} · ${c.protein_ID}${alias}</div>
+      <div><em>${c.species}</em> · ${c.plant_order}</div>
+      <div class="tt-mono">ipTM: ${c.metrics.ipTM.toFixed(3)} · D_APEX: ${c.metrics.D_APEX.toFixed(1)} Å</div>
+      <div>Clade: ${clade} · ID: ${c.integrated_domain}</div>
+      <div>Screen: ${scr}</div>
+    `;
+    tt.hidden = false;
+    positionTooltip(tt, clientX, clientY);
+  }
+
+  function showNodeTooltip(clientX, clientY, nd) {
+    const tt = document.getElementById("chart-tooltip");
+    if (!tt || !nd) return;
+    tt.innerHTML = `
+      <div class="tt-title">Internal Node · ${nd.n_desc} descendants</div>
+      <div class="tt-mono">Ultrafast bootstrap: ${Math.round(nd.bs)}%</div>
+      <div>Order consensus: ${nd.order_group}</div>
+    `;
+    tt.hidden = false;
+    positionTooltip(tt, clientX, clientY);
+  }
+
+  function positionTooltip(tt, x, y) {
+    const pad = 14;
+    const rect = tt.getBoundingClientRect();
+    let left = x + pad;
+    let top = y + pad;
+    if (left + rect.width > window.innerWidth - 8) left = x - rect.width - pad;
+    if (top + rect.height > window.innerHeight - 8) top = y - rect.height - pad;
+    tt.style.left = `${Math.max(8, left)}px`;
+    tt.style.top = `${Math.max(8, top)}px`;
+  }
+
+  function hideTooltip() {
+    const tt = document.getElementById("chart-tooltip");
+    if (tt) tt.hidden = true;
+  }
+
+  function renderDomainSvg(c) {
+    const host = document.getElementById("domain-svg-host");
+    if (!host) return;
+    const W = 440;
+    const H = 64;
+    const padL = 8;
+    const padR = 54;
+    const maxLen = Math.max(c.full_length, c.af3_end, 400);
+    const barW = W - padL - padR;
+    const toX = (aa) => padL + (aa / maxLen) * barW;
+
+    const domColors = {
+      CC: { fill: "#DCE8EF", stroke: "#155774" },
+      NBARC: { fill: "#F6E7C8", stroke: "#9C6D12" },
+      LRR: { fill: "#E5E7EB", stroke: "#4B5563" },
+      DOMAIN: { fill: "#FBE5E3", stroke: "#C93B2B" },
+    };
+
+    let rects = "";
+    // Backbone line
+    rects += `<line x1="${padL}" y1="22" x2="${toX(c.full_length).toFixed(1)}" y2="22" stroke="#6B7280" stroke-width="2" />`;
+
+    for (const d of c.domains || []) {
+      const x = toX(d.start);
+      const w = Math.max(4, toX(d.end) - x);
+      const style = d.cat === "DOMAIN" ? domColors.DOMAIN : domColors[d.name] || domColors.LRR;
+      const lbl = d.cat === "DOMAIN" ? d.name : d.name === "NBARC" ? "NB-ARC" : d.name;
+      const tipInfo = `${d.name} (${d.start}–${d.end} aa${d.sig ? " · " + d.sig : ""}${d.ipr ? " · " + d.ipr : ""})`;
+      rects += `<g><title>${tipInfo}</title><rect x="${x.toFixed(1)}" y="10" width="${w.toFixed(1)}" height="22" rx="2" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1" />`;
+      if (w >= 26) {
+        const shortLbl = lbl.length > 10 && w < 65 ? lbl.slice(0, 9) + "…" : lbl;
+        rects += `<text x="${(x + w / 2).toFixed(1)}" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">${shortLbl}</text>`;
+      }
+      rects += `</g>`;
+    }
+
+    // AF3 modeled span bracket beneath
+    const afX0 = toX(c.af3_start);
+    const afX1 = toX(c.af3_end);
+    rects += `<path d="M${afX0.toFixed(1)},37 V42 H${afX1.toFixed(1)} V37" fill="none" stroke="#15415C" stroke-width="1.3" />`;
+    rects += `<text x="${((afX0 + afX1) / 2).toFixed(1)}" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="#15415C">AF3 hexamer modeled: ${c.af3_start}–${c.af3_end} aa</text>`;
+    rects += `<text x="${(toX(c.full_length) + 6).toFixed(1)}" y="25" font-size="10.5" font-family="Menlo, monospace" fill="#4B5563">${c.full_length} aa</text>`;
+
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Domain architecture">${rects}</svg>`;
+  }
+
+  function renderMetricsTable(c) {
+    const host = document.getElementById("metrics-table");
+    if (!host) return;
+    const rows = [
+      { label: "ipTM (↑)", val: c.metrics.ipTM.toFixed(3), rank: c.metric_ranks.ipTM, pct: (1 - (c.metric_ranks.ipTM - 1) / 296) * 100, col: "#15415C" },
+      { label: "D_APEX (↓)", val: `${c.metrics.D_APEX.toFixed(2)} Å`, rank: c.metric_ranks.D_APEX, pct: (1 - (c.metric_ranks.D_APEX - 1) / 296) * 100, col: "#C45B47" },
+      { label: "σ_θ ROT (↓)", val: `${c.metrics.SD_THETA_ROT.toFixed(2)}°`, rank: c.metric_ranks.SD_THETA_ROT, pct: (1 - (c.metric_ranks.SD_THETA_ROT - 1) / 296) * 100, col: "#C45B47" },
+      { label: "S_PROTO (↓)", val: `${c.metrics.S_PROTO.toFixed(3)} Å`, rank: c.metric_ranks.S_PROTO, pct: (1 - (c.metric_ranks.S_PROTO - 1) / 296) * 100, col: "#C45B47" },
+      { label: "Σ_CONTACTS (↑)", val: c.metrics.Sum_CONTACTS.toFixed(1), rank: c.metric_ranks.Sum_CONTACTS, pct: (1 - (c.metric_ranks.Sum_CONTACTS - 1) / 296) * 100, col: "#15415C" },
+      { label: "BSA_INTER-PROTO (↑)", val: `${c.metrics.BSA_INT_PROTO.toFixed(0)} Å²`, rank: c.metric_ranks.BSA_INT_PROTO, pct: (1 - (c.metric_ranks.BSA_INT_PROTO - 1) / 296) * 100, col: "#15415C" },
+    ];
+
+    host.innerHTML =
+      rows
+        .map(
+          (r) => `
+      <div class="metric-row">
+        <span class="m-name">${r.label}</span>
+        <div class="m-bar-bg"><div class="m-bar-fill" style="width:${Math.max(3, r.pct).toFixed(1)}%;background:${r.col}"></div></div>
+        <span class="m-val">${r.val}</span>
+        <span class="m-rank">#${Number.isInteger(r.rank) ? r.rank : r.rank.toFixed(1)}</span>
+      </div>`
+        )
+        .join("") +
+      `<div class="metric-row is-composite">
+        <span class="m-name">Priority score</span>
+        <span style="font-size:10.5px;color:#4b5563">0.7×ipTM + 0.3×D_APEX</span>
+        <span class="m-val">${c.weighted_score.toFixed(2)}</span>
+        <span class="m-rank">#${c.rank}</span>
+      </div>`;
+  }
+
+  function renderScreening(c) {
+    const host = document.getElementById("screening-content");
+    if (!host) return;
+    if (!c.screening_class) {
+      host.innerHTML = `<div class="screening-card">${
+        c.is_reference
+          ? "Reference cryo-EM resistosome benchmark (<em>N. benthamiana</em> NRC2a). Not part of the 34-candidate NLR-ID screen."
+          : "Not selected for transient expression screening in <em>N. benthamiana</em>."
+      }</div>`;
+      return;
+    }
+
+    const stageTxt =
+      c.screening_stage === "SOLO1 clade follow-up"
+        ? "SOLO1 clade follow-up (Fig. 2B &amp; S7)"
+        : "Structural ranking screen (Fig. 2A &amp; S3)";
+
+    let leavesHtml = "";
+    if (c.leaves && c.leaves.wt && c.leaves.dv) {
+      leavesHtml = `
+        <div class="leaf-grid">
+          <div class="leaf-tile"><img src="${c.leaves.wt}" alt="${c.protein_ID} WT leaf" loading="lazy"><span>WT</span></div>
+          <div class="leaf-tile"><img src="${c.leaves.dv}" alt="${c.protein_ID} DV leaf" loading="lazy"><span>DV (MHD)</span></div>
+        </div>
+        <div style="font-size:11px;color:#4b5563;margin-top:4px">Representative <em>N. benthamiana</em> leaves at 4 dpi (Fig. S3).</div>
+      `;
+    }
+
+    host.innerHTML = `
+      <div class="screening-card">
+        <div><strong>Outcome:</strong> ${c.screening_class} (${c.wt_autoactivity || "—"})</div>
+        <div><strong>Stage:</strong> ${stageTxt}</div>
+        ${leavesHtml}
+      </div>
+    `;
+  }
+
+  function renderHeader(c) {
+    document.getElementById("ins-rank").textContent = `#${c.rank}`;
+    document.getElementById("ins-accession").textContent = c.protein_ID;
+    const aliasEl = document.getElementById("ins-alias");
+    if (aliasEl) {
+      aliasEl.textContent = c.alias && c.alias !== c.protein_ID ? c.alias : "";
+    }
+
+    const badges = [];
+    if (c.is_reference) badges.push('<span class="pill pill-ref">Cryo-EM Benchmark</span>');
+    if (c.is_solo1) badges.push('<span class="pill pill-solo1">SOLO1 clade</span>');
+    if (c.sensor_clade === "Pii-2") badges.push('<span class="pill pill-pii2">Pii-2 sensor</span>');
+    if (c.sensor_clade === "NRC-S") badges.push('<span class="pill pill-nrcs">NRC-S sensor</span>');
+    if (c.sensor_clade === "Pia-2/MIC1") badges.push('<span class="pill pill-pia2">Pia-2/MIC1 sensor</span>');
+    if (c.screening_class === "DV-dependent cell death") badges.push('<span class="pill pill-dv">DV-dependent CD</span>');
+    else if (c.screening_class === "Autoactive") badges.push('<span class="pill pill-auto">Autoactive</span>');
+    else if (c.screening_class === "No cell death") badges.push('<span class="pill pill-nocd">No cell death</span>');
+    document.getElementById("ins-badges").innerHTML = badges.join("");
+
+    document.getElementById("ins-subtitle").innerHTML =
+      `<em>${c.species}</em> · ${c.plant_order} · Integrated domain: <strong>${c.integrated_domain}</strong>`;
+
+    document.getElementById("ins-3d-sub").textContent =
+      `Rep ${activeRep} · seed ${c.seeds[activeRep - 1].seed} · 6 chains + 50 oleic acids`;
+
+    // External links
+    const extEl = document.getElementById("ext-links");
+    if (extEl) {
+      const links = [];
+      if (!c.is_reference) {
+        links.push(`<a href="https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(c.protein_ID)}" target="_blank" rel="noopener">NCBI Protein ↗</a>`);
+      }
+      if (c.assembly) {
+        links.push(`<a href="https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(c.assembly)}/" target="_blank" rel="noopener">${c.assembly} ↗</a>`);
+      }
+      extEl.innerHTML = links.join("");
+    }
+  }
+
+  async function updateSequenceBox(c) {
+    const det = document.getElementById("seq-details");
+    const pre = document.getElementById("seq-pre");
+    if (!det || !pre || !det.open) return;
+    if (!sequences) {
+      pre.textContent = "Loading sequences…";
+      const resp = await fetch("data/sequences.json");
+      sequences = await resp.json();
+    }
+    const seq = sequences[c.protein_ID] || "";
+    pre.textContent = `>${c.protein_ID} | ${c.species} | AF3_${c.af3_start}-${c.af3_end}\n${seq}`;
+  }
+
+  function updateHash() {
+    const cand = byAnyId.get(selectedId);
+    if (!cand) return;
+    const h = `#view=${activeView}&id=${encodeURIComponent(cand.protein_ID)}&rep=${activeRep}`;
+    if (window.location.hash !== h) {
+      history.replaceState(null, "", h);
+    }
+  }
+
+  function selectCandidate(idOrPid, repOverride, preserveCam = false) {
+    const c = byAnyId.get(idOrPid);
+    if (!c) return;
+    const sameProtein = selectedId === c.id;
+    selectedId = c.id;
+    if (repOverride) activeRep = repOverride;
+
+    const seedObj = c.seeds[activeRep - 1] || c.seeds[0];
+    activeRep = seedObj.rep;
+
+    // Update featured chips, charts, table
+    document.querySelectorAll("#featured-chips .chip").forEach((ch) => {
+      const target = byAnyId.get(ch.dataset.pick);
+      ch.classList.toggle("is-active", target && target.id === c.id);
+    });
+    window.Fig1B?.setSelected(c.id);
+    window.FigS2?.setSelected(c.id);
+    window.TableS1?.setSelected(c.id);
+
+    renderHeader(c);
+    renderDomainSvg(c);
+    renderMetricsTable(c);
+    renderScreening(c);
+    updateSequenceBox(c);
+
+    if (!sameProtein) {
+      window.Viewer3D.setPaeSelection(null);
+    }
+
+    window.PaeViewer.render(c, activeRep, {
+      onSeedChange: (newRep) => {
+        if (newRep !== activeRep) {
+          selectCandidate(c.id, newRep, true);
+        }
+      },
+      onPaeSelect: (sel) => {
+        window.Viewer3D.setPaeSelection(sel);
+      },
+    });
+
+    window.Viewer3D.load(c, seedObj, preserveCam || sameProtein);
+    updateHash();
+  }
+
+  function stepCandidate(delta) {
+    const order =
+      activeView === "figs2" && window.FigS2
+        ? window.FigS2.getTipOrderIds()
+        : candidates.map((c) => c.id);
+    const idx = order.indexOf(selectedId);
+    if (idx < 0) return;
+    const nextIdx = (idx + delta + order.length) % order.length;
+    selectCandidate(order[nextIdx], activeRep, false);
+  }
+
+  function switchView(view) {
+    activeView = view;
+    document.querySelectorAll(".view-tabs .tab-btn").forEach((btn) => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".view-pane").forEach((pane) => {
+      const active = pane.id === `pane-${view}`;
+      pane.classList.toggle("is-active", active);
+      pane.hidden = !active;
+    });
+    updateHash();
+  }
+
+  function setupSearch() {
+    const input = document.getElementById("global-search");
+    const drop = document.getElementById("search-dropdown");
+    if (!input || !drop) return;
+
+    function runQuery(q) {
+      const term = q.trim().toLowerCase();
+      if (!term) {
+        drop.hidden = true;
+        drop.innerHTML = "";
+        return;
+      }
+      const rankNum = term.startsWith("#") ? term.slice(1) : term;
+      const matches = candidates.filter((c) => {
+        if (String(c.rank) === rankNum) return true;
+        const hay = `${c.rank} ${c.protein_ID} ${c.alias || ""} ${c.species} ${c.plant_order} ${c.sensor_clade || ""} ${c.is_solo1 ? "solo1" : ""} ${c.integrated_domain} ${c.screening_class || ""}`.toLowerCase();
+        return hay.includes(term);
+      }).slice(0, 14);
+
+      if (!matches.length) {
+        drop.innerHTML = '<div class="search-item"><span>No matching protein found</span></div>';
+        drop.hidden = false;
+        return;
+      }
+
+      drop.innerHTML = matches
+        .map((c) => {
+          const alias = c.alias && c.alias !== c.protein_ID ? ` <strong>${c.alias}</strong>` : "";
+          return `
+            <div class="search-item" data-id="${c.id}">
+              <div class="search-item-main">
+                <span class="chip-rank">#${c.rank}</span>
+                <code>${c.protein_ID}</code>${alias}
+                <span><em>${c.species}</em></span>
+              </div>
+              <span class="search-item-meta">${c.integrated_domain} · ipTM ${c.metrics.ipTM.toFixed(2)}</span>
+            </div>`;
+        })
+        .join("");
+      drop.hidden = false;
+
+      drop.querySelectorAll(".search-item[data-id]").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectCandidate(row.dataset.id, activeRep, false);
+          drop.hidden = true;
+          input.blur();
+        });
+      });
+    }
+
+    input.addEventListener("input", () => runQuery(input.value));
+    input.addEventListener("focus", () => {
+      if (input.value.trim()) runQuery(input.value);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) drop.hidden = true;
+    });
+  }
+
+  function setupMiscUi() {
+    document.querySelectorAll(".view-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll("#featured-chips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => selectCandidate(btn.dataset.pick, activeRep, false));
+    });
+
+    document.getElementById("btn-prev")?.addEventListener("click", () => stepCandidate(-1));
+    document.getElementById("btn-next")?.addEventListener("click", () => stepCandidate(1));
+
+    const pipBtn = document.getElementById("toggle-pipeline-btn");
+    const pipBody = document.getElementById("pipeline-body");
+    if (pipBtn && pipBody) {
+      pipBtn.addEventListener("click", () => {
+        const collapsed = pipBody.classList.toggle("is-collapsed");
+        pipBtn.textContent = collapsed ? "Show" : "Hide";
+        pipBtn.setAttribute("aria-expanded", String(!collapsed));
+      });
+    }
+
+    const seqDet = document.getElementById("seq-details");
+    if (seqDet) {
+      seqDet.addEventListener("toggle", () => {
+        const c = byAnyId.get(selectedId);
+        if (c && seqDet.open) updateSequenceBox(c);
+      });
+    }
+
+    document.getElementById("btn-copy-fasta")?.addEventListener("click", async () => {
+      const pre = document.getElementById("seq-pre");
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        const btn = document.getElementById("btn-copy-fasta");
+        if (btn) {
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy FASTA"; }, 1200);
+        }
+      } catch (_) {}
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+        if (e.key === "Escape") document.activeElement.blur();
+        return;
+      }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepCandidate(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepCandidate(1); }
+      else if (["1", "2", "3"].includes(e.key)) {
+        const c = byAnyId.get(selectedId);
+        if (c) selectCandidate(c.id, Number(e.key), true);
+      } else if (e.key.toLowerCase() === "t") {
+        window.Viewer3D.setCamera("top");
+      } else if (e.key.toLowerCase() === "s") {
+        window.Viewer3D.setCamera("side");
+      } else if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("global-search")?.focus();
+      }
+    });
+  }
+
+  function parseHash() {
+    const raw = window.location.hash.replace(/^#/, "");
+    const params = new URLSearchParams(raw);
+    const view = params.get("view");
+    const id = params.get("id");
+    const rep = Number(params.get("rep"));
+    return {
+      view: ["fig1b", "figs2", "table"].includes(view) ? view : "fig1b",
+      id: id || "XP_002449692.2",
+      rep: [1, 2, 3].includes(rep) ? rep : 1,
+    };
+  }
+
+  async function boot() {
+    try {
+      const [candResp, treeResp] = await Promise.all([
+        fetch("data/candidates.json"),
+        fetch("data/tree.json"),
+      ]);
+      if (!candResp.ok || !treeResp.ok) throw new Error("Failed to load dataset JSON");
+      candidates = await candResp.json();
+      treeData = await treeResp.json();
+
+      byAnyId = new Map();
+      for (const c of candidates) {
+        byAnyId.set(c.id, c);
+        byAnyId.set(c.protein_ID, c);
+        if (c.alias) byAnyId.set(c.alias, c);
+      }
+
+      window.Viewer3D.init();
+      window.PaeViewer.init();
+      setupSearch();
+      setupMiscUi();
+
+      window.Fig1B.init(candidates, {
+        onSelect: (id) => selectCandidate(id, activeRep, false),
+        showTooltip,
+        hideTooltip,
+      });
+      window.FigS2.init(candidates, treeData, {
+        onSelect: (id) => selectCandidate(id, activeRep, false),
+        showTooltip,
+        showNodeTooltip,
+        hideTooltip,
+      });
+      window.TableS1.init(candidates, (id) => selectCandidate(id, activeRep, false));
+
+      const initial = parseHash();
+      switchView(initial.view);
+      selectCandidate(byAnyId.has(initial.id) ? initial.id : candidates[0].id, initial.rep, false);
+    } catch (err) {
+      console.error(err);
+      const st = document.getElementById("viewer-status");
+      if (st) {
+        st.textContent = `Initialization error: ${err.message}`;
+        st.hidden = false;
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", boot);
+})();

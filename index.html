@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SOLO1 Structural Screening Atlas — AlphaFold 3 Resistosome &amp; Phylogeny Explorer</title>
+  <meta name="description" content="Interactive companion to the SOLO1 study: AlphaFold 3 hexamer predictions (891 models across 3 seeds), structural ranking (Fig. 1B–C), and NB-ARC phylogeny (Fig. S2 / Fig. 2A) of 296 plant NLR-IDs and NbNRC2a.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-title-block">
+        <h1>SOLO1 Structural Screening Atlas</h1>
+        <p class="subtitle">Single-gene immune receptors confer made-to-order plant disease resistance</p>
+      </div>
+      <div class="masthead-links">
+        <a class="ext-link" href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="ext-link" href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="context-strip" aria-label="Study workflow and featured examples">
+    <div class="container">
+      <div class="pipeline-header">
+        <span class="pipeline-label">Workflow (Fig. 1A)</span>
+        <button type="button" class="btn-ghost btn-xs mobile-only" id="toggle-pipeline-btn" aria-expanded="true">Hide</button>
+      </div>
+      <div class="pipeline-body" id="pipeline-body">
+        <ol class="pipeline-steps">
+          <li><strong>180</strong> plant proteomes</li>
+          <li><strong>113,684</strong> NLRs</li>
+          <li><strong>693</strong> CC-NLRs with C-term IDs</li>
+          <li><strong>296</strong> NLR-IDs + <em>NbNRC2a</em> × 3 AF3 seeds (<strong>891</strong> hexamers)</li>
+          <li><strong>34</strong> screened in <em>N. benthamiana</em> → <strong>SOLO1</strong></li>
+        </ol>
+      </div>
+
+      <div class="featured-bar">
+        <span class="featured-label">Examples:</span>
+        <div class="featured-chips" id="featured-chips">
+          <button type="button" class="chip" data-pick="XP_002449692.2"><span class="chip-rank">#1</span> SbSOLO1</button>
+          <button type="button" class="chip" data-pick="XP_020170543.1"><span class="chip-rank">#2</span> AetSOLO1</button>
+          <button type="button" class="chip" data-pick="NbNRC2a"><span class="chip-rank">#18</span> <em>Nb</em>NRC2a</button>
+          <button type="button" class="chip" data-pick="XP_015612169.1"><span class="chip-rank">#128</span> Pi5-3</button>
+          <button type="button" class="chip" data-pick="XP_052135576.1"><span class="chip-rank">#297</span> XP_052135576.1</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <!-- Unified Exploration Navigation + Search -->
+    <div class="nav-toolbar" role="region" aria-label="View switcher and search">
+      <div class="view-tabs" role="tablist">
+        <button type="button" role="tab" class="tab-btn is-active" id="tab-fig1b" data-view="fig1b" aria-selected="true">
+          Fig. 1B · Structural Ranking <span class="tab-count">(297)</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tab-figs2" data-view="figs2" aria-selected="false">
+          Fig. S2 · Phylogeny &amp; 6 Metrics <span class="tab-count">(296 + NbNRC2a)</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tab-table" data-view="table" aria-selected="false">
+          Table S1 · All Candidates <span class="tab-count">(297)</span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <label for="global-search" class="sr-only">Search rank, protein ID, alias, species, clade, or domain</label>
+        <input type="search" id="global-search" class="search-input" placeholder="Search rank (#1), accession, SbSOLO1, species, domain…" autocomplete="off" spellcheck="false">
+        <div class="search-dropdown" id="search-dropdown" hidden></div>
+      </div>
+    </div>
+
+    <!-- Primary Figure / Table Panel -->
+    <section class="figure-stage" aria-live="polite">
+      <!-- View 1: Fig. 1B -->
+      <div class="view-pane is-active" id="pane-fig1b">
+        <div class="pane-toolbar">
+          <div class="pane-title-group">
+            <h2>Fig. 1B · Composite Structural Ranking</h2>
+            <span class="pane-note">0.70 × ipTM rank + 0.30 × <em>D</em><sub>APEX</sub> rank · Click or tap any bar to inspect structure &amp; all 3 seeds</span>
+          </div>
+          <div class="pane-controls">
+            <label class="toggle-check">
+              <input type="checkbox" id="fig1b-overlay-hits" checked>
+              <span>Overlay SOLO1 &amp; screening hits</span>
+            </label>
+            <div class="segmented" role="group" aria-label="Fig 1B rank range">
+              <button type="button" class="seg-btn is-active" data-range="all">All 1–297</button>
+              <button type="button" class="seg-btn" data-range="top100">Top 100</button>
+              <button type="button" class="seg-btn" data-range="top50">Top 50</button>
+            </div>
+            <div class="zoom-group" role="group" aria-label="Fig 1B horizontal zoom">
+              <button type="button" class="btn-tool" id="fig1b-zoom-out" title="Zoom out">−</button>
+              <span class="zoom-readout" id="fig1b-zoom-label">1.0×</span>
+              <button type="button" class="btn-tool" id="fig1b-zoom-in" title="Zoom in">+</button>
+              <button type="button" class="btn-tool" id="fig1b-zoom-reset" title="Reset view">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="svg-scroll-frame fig1b-scroll" id="fig1b-frame">
+          <div id="fig1b-container" class="chart-host"></div>
+        </div>
+      </div>
+
+      <!-- View 2: Fig. S2 / Fig. 2A -->
+      <div class="view-pane" id="pane-figs2" hidden>
+        <div class="pane-toolbar">
+          <div class="pane-title-group">
+            <h2 id="figs2-heading">Fig. S2 · Structural Metrics Across NB-ARC Phylogeny</h2>
+            <span class="pane-note">Midpoint-rooted ML tree (296 NLR-IDs) + <em>Nb</em>NRC2a benchmark · Click any tip, metric bar, or cell-death dot</span>
+          </div>
+          <div class="pane-controls figs2-controls">
+            <div class="segmented" role="group" aria-label="Phylogeny metric mode">
+              <button type="button" class="seg-btn is-active" data-phylo-mode="figs2">Fig. S2 (6 metrics)</button>
+              <button type="button" class="seg-btn" data-phylo-mode="fig2a">Fig. 2A (ipTM)</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Clade focus">
+              <button type="button" class="seg-btn is-active" data-clade="all">All</button>
+              <button type="button" class="seg-btn" data-clade="Pii-2">Pii-2</button>
+              <button type="button" class="seg-btn" data-clade="NRC-S">NRC-S</button>
+              <button type="button" class="seg-btn" data-clade="SOLO1">SOLO1</button>
+              <button type="button" class="seg-btn" data-clade="Pia-2/MIC1">Pia-2/MIC1</button>
+            </div>
+            <select id="figs2-filter" class="select-compact" aria-label="Highlight subset">
+              <option value="all">Highlight: All (296)</option>
+              <option value="screened">Screened in planta (34)</option>
+              <option value="hits">Cell-death hits (11)</option>
+              <option value="solo1">SOLO1 clade (6)</option>
+              <option value="iptm05">ipTM &gt; 0.5 (112)</option>
+            </select>
+            <div class="zoom-group" role="group" aria-label="Horizontal zoom">
+              <button type="button" class="btn-tool" id="figs2-zoom-out" title="Zoom out">−</button>
+              <span class="zoom-readout" id="figs2-zoom-label">1.0×</span>
+              <button type="button" class="btn-tool" id="figs2-zoom-in" title="Zoom in">+</button>
+              <button type="button" class="btn-tool" id="figs2-zoom-reset" title="Reset view">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="svg-scroll-frame figs2-scroll" id="figs2-frame">
+          <div id="figs2-container" class="chart-host"></div>
+        </div>
+        <div class="figs2-legend-strip" id="figs2-legend"></div>
+      </div>
+
+      <!-- View 3: Table S1 -->
+      <div class="view-pane" id="pane-table" hidden>
+        <div class="pane-toolbar">
+          <div class="pane-title-group">
+            <h2>Table S1 · All 297 Modeled Proteins</h2>
+            <span class="pane-note">Click any row to load its 3D hexamer, PAE matrices, and screening data below</span>
+          </div>
+          <div class="pane-controls table-filters">
+            <select id="tbl-filter-clade" class="select-compact" aria-label="Filter by clade">
+              <option value="all">Clade: All</option>
+              <option value="SOLO1">SOLO1 (6)</option>
+              <option value="Pii-2">Pii-2 (14)</option>
+              <option value="NRC-S">NRC-S (42)</option>
+              <option value="Pia-2/MIC1">Pia-2/MIC1 (109)</option>
+              <option value="Benchmark">Benchmark (NbNRC2a)</option>
+              <option value="Unassigned">Other / Unassigned</option>
+            </select>
+            <select id="tbl-filter-order" class="select-compact" aria-label="Filter by plant order">
+              <option value="all">Order: All</option>
+              <option value="Poales">Poales (192)</option>
+              <option value="Solanales">Solanales (25+1)</option>
+              <option value="Lamiales">Lamiales (22)</option>
+              <option value="Caryophyllales">Caryophyllales (10)</option>
+              <option value="Other">Other (47)</option>
+            </select>
+            <select id="tbl-filter-cd" class="select-compact" aria-label="Filter by screening phenotype">
+              <option value="all">Phenotype: All</option>
+              <option value="screened">All screened (38)</option>
+              <option value="DV-dependent cell death">DV-dependent (12)</option>
+              <option value="Autoactive">Autoactive (3)</option>
+              <option value="No cell death">No cell death (23)</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll" id="table-container"></div>
+      </div>
+    </section>
+
+    <!-- Persistent Fig. 1C-Style Candidate Inspector -->
+    <section class="inspector" id="inspector" aria-label="Selected protein structure and score inspector">
+      <div class="inspector-header" id="inspector-header">
+        <div class="inspector-id-group">
+          <span class="rank-badge" id="ins-rank">#1</span>
+          <div class="ins-title-stack">
+            <div class="ins-title-row">
+              <h2 id="ins-accession">XP_002449692.2</h2>
+              <span class="ins-alias" id="ins-alias">SbSOLO1</span>
+              <span class="badge-group" id="ins-badges"></span>
+            </div>
+            <div class="ins-sub-row" id="ins-subtitle">
+              <em>Sorghum bicolor</em> · Poales · Integrated domain: HMA
+            </div>
+          </div>
+        </div>
+        <div class="inspector-nav">
+          <button type="button" class="btn-tool" id="btn-prev" title="Previous entry (Left arrow)">← Prev</button>
+          <button type="button" class="btn-tool" id="btn-next" title="Next entry (Right arrow)">Next →</button>
+        </div>
+      </div>
+
+      <div class="inspector-grid">
+        <!-- Column 1: Interactive 3D Hexamer -->
+        <div class="ins-col ins-col-3d">
+          <div class="col-header">
+            <h3>3D Hexamer (AlphaFold 3)</h3>
+            <span class="col-sub" id="ins-3d-sub">Model 0 · 6 chains + 50 oleic acids</span>
+          </div>
+
+          <div class="viewer-toolbar">
+            <div class="segmented" role="group" aria-label="Camera orientation">
+              <button type="button" class="seg-btn is-active" data-cam="top">Top</button>
+              <button type="button" class="seg-btn" data-cam="side">Side</button>
+              <button type="button" class="seg-btn" data-cam="reset">Reset</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Color scheme">
+              <button type="button" class="seg-btn is-active" data-color="plddt">pLDDT</button>
+              <button type="button" class="seg-btn" data-color="chain">Chain</button>
+              <button type="button" class="seg-btn" data-color="domain">Domain</button>
+            </div>
+          </div>
+
+          <div class="viewer-stage">
+            <div id="mol3d-canvas" class="mol3d-canvas"></div>
+            <div class="viewer-status" id="viewer-status" hidden>Loading structure…</div>
+            <div class="touch-guard" id="touch-guard" hidden>
+              <button type="button" class="btn-touch-unlock" id="btn-touch-unlock">Tap to rotate 3D</button>
+            </div>
+            <button type="button" class="touch-lock-chip" id="btn-touch-lock" hidden>Lock 3D (scroll page)</button>
+            <div class="atom-readout" id="atom-readout">Hover or tap residue for pLDDT</div>
+          </div>
+
+          <div class="viewer-footer-controls">
+            <div class="overlay-toggles">
+              <button type="button" class="btn-tool btn-toggle" id="btn-toggle-oleic" aria-pressed="false">Oleic acids (50)</button>
+              <button type="button" class="btn-tool btn-toggle" id="btn-toggle-apex" aria-pressed="false">Met1 apex (<em>D</em><sub>APEX</sub>)</button>
+              <button type="button" class="btn-tool btn-toggle" id="btn-toggle-spin" aria-pressed="false">Spin</button>
+            </div>
+            <button type="button" class="btn-tool btn-download" id="btn-download-cif" title="Download original lossless AlphaFold 3 mmCIF">Download .cif</button>
+          </div>
+
+          <div class="legend-strip" id="viewer-legend">
+            <span class="leg-title">pLDDT:</span>
+            <span class="leg-item"><i class="sw" style="background:#0053D6"></i>&gt; 90</span>
+            <span class="leg-item"><i class="sw" style="background:#65CBF3"></i>70–90</span>
+            <span class="leg-item"><i class="sw" style="background:#FFDB13"></i>50–70</span>
+            <span class="leg-item"><i class="sw" style="background:#FF7D45"></i>&lt; 50</span>
+          </div>
+        </div>
+
+        <!-- Column 2: All 3 Seeds & PAE Matrix -->
+        <div class="ins-col ins-col-pae">
+          <div class="col-header">
+            <h3>All 3 AF3 Seeds &amp; PAE Matrix</h3>
+            <span class="col-sub" id="ins-pae-sub">Predicted aligned error (Å)</span>
+          </div>
+
+          <div class="seed-tabs" id="seed-tabs" role="tablist" aria-label="AlphaFold 3 replicate seeds">
+            <!-- Populated dynamically for rep 1, 2, 3 -->
+          </div>
+
+          <div class="pae-figure-box">
+            <div class="pae-top-headers" id="pae-top-headers" aria-hidden="true"></div>
+            <div class="pae-canvas-wrap" id="pae-wrap">
+              <img id="pae-img" class="pae-img" alt="AlphaFold 3 Predicted Aligned Error matrix" width="420" height="420" draggable="false">
+              <div class="pae-hover-box" id="pae-hover-box" hidden></div>
+              <div class="pae-cross pae-cross-x" id="pae-cross-x" hidden></div>
+              <div class="pae-cross pae-cross-y" id="pae-cross-y" hidden></div>
+              <div class="pae-3d-guide pae-3d-x" id="pae-3d-x" hidden></div>
+              <div class="pae-3d-guide pae-3d-y" id="pae-3d-y" hidden></div>
+              <div class="pae-select-box" id="pae-select-box" hidden></div>
+            </div>
+            <div class="pae-readout" id="pae-readout">Hover or drag on PAE matrix · Reads residue PAE &amp; highlights 3D</div>
+            <div class="pae-sel-bar" id="pae-sel-bar" hidden>
+              <span class="pae-sel-summary" id="pae-sel-summary"></span>
+              <button type="button" class="btn-tool btn-xs" id="btn-clear-pae-sel">Clear 3D highlight</button>
+            </div>
+            <div class="pae-colorbar">
+              <span>PAE (Å):</span>
+              <div class="pae-grad-bar"></div>
+              <div class="pae-grad-ticks">
+                <span>0</span><span>10</span><span>20</span><span>30</span>
+              </div>
+            </div>
+            <div class="pae-hint">Drag to highlight residues in 3D · Decoded from 420×420 PAE PNG</div>
+          </div>
+
+          <div class="seed-thumbs-label">Compare all 3 seeds (click to switch):</div>
+          <div class="seed-thumbs" id="seed-thumbs"></div>
+        </div>
+
+        <!-- Column 3: Structural Metrics, Domain Architecture & Screening -->
+        <div class="ins-col ins-col-info">
+          <div class="col-header">
+            <h3>Metrics, Domains &amp; Screen</h3>
+            <span class="col-sub">3-replicate confidence bounds (Table S1)</span>
+          </div>
+
+          <div class="info-block">
+            <div class="block-label">Full-length domain architecture &amp; AF3-modeled region</div>
+            <div id="domain-svg-host" class="domain-svg-host"></div>
+          </div>
+
+          <div class="info-block">
+            <div class="block-label">Six structural metrics &amp; composite priority</div>
+            <div class="metrics-table" id="metrics-table"></div>
+          </div>
+
+          <div class="info-block" id="screening-block">
+            <div class="block-label">In planta screening in <em>N. benthamiana</em></div>
+            <div id="screening-content"></div>
+          </div>
+
+          <div class="info-block">
+            <details class="seq-details" id="seq-details">
+              <summary>AF3 input sequence &amp; external records</summary>
+              <div class="seq-actions">
+                <button type="button" class="btn-tool btn-xs" id="btn-copy-fasta">Copy FASTA</button>
+                <span class="ext-ids" id="ext-links"></span>
+              </div>
+              <pre class="seq-pre" id="seq-pre">Loading sequence…</pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>SOLO1 Structural Screening Atlas</strong> · Companion to
+        <em>Single-gene immune receptors confer made-to-order plant disease resistance</em> —
+        Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara* (The Sainsbury Laboratory).
+      </p>
+      <p class="footer-meta">
+        All 891 AlphaFold 3 structures are served losslessly from original predictions (<a href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo</a>;
+        <a href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub</a>).
+      </p>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+
+  <script src="vendor/fflate.min.js"></script>
+  <script src="vendor/3Dmol-min.js"></script>
+  <script src="js/fig1b.js"></script>
+  <script src="js/figs2.js"></script>
+  <script src="js/viewer3d.js"></script>
+  <script src="js/pae.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
