@@ -219,13 +219,14 @@
   function renderMetricsTable(c) {
     const host = document.getElementById("metrics-table");
     if (!host) return;
+    const scalePct = (val, max) => (val <= 0 ? 0 : Math.min(100, Math.max(2, (val / max) * 100)));
     const rows = [
-      { label: "ipTM (↑)", val: c.metrics.ipTM.toFixed(3), rank: c.metric_ranks.ipTM, pct: (1 - (c.metric_ranks.ipTM - 1) / 296) * 100, col: "#15415C" },
-      { label: "D_APEX (↓)", val: `${c.metrics.D_APEX.toFixed(2)} Å`, rank: c.metric_ranks.D_APEX, pct: (1 - (c.metric_ranks.D_APEX - 1) / 296) * 100, col: "#C45B47" },
-      { label: "σ_θ ROT (↓)", val: `${c.metrics.SD_THETA_ROT.toFixed(2)}°`, rank: c.metric_ranks.SD_THETA_ROT, pct: (1 - (c.metric_ranks.SD_THETA_ROT - 1) / 296) * 100, col: "#C45B47" },
-      { label: "S_PROTO (↓)", val: `${c.metrics.S_PROTO.toFixed(3)} Å`, rank: c.metric_ranks.S_PROTO, pct: (1 - (c.metric_ranks.S_PROTO - 1) / 296) * 100, col: "#C45B47" },
-      { label: "Σ_CONTACTS (↑)", val: c.metrics.Sum_CONTACTS.toFixed(1), rank: c.metric_ranks.Sum_CONTACTS, pct: (1 - (c.metric_ranks.Sum_CONTACTS - 1) / 296) * 100, col: "#15415C" },
-      { label: "BSA_INTER-PROTO (↑)", val: `${c.metrics.BSA_INT_PROTO.toFixed(0)} Å²`, rank: c.metric_ranks.BSA_INT_PROTO, pct: (1 - (c.metric_ranks.BSA_INT_PROTO - 1) / 296) * 100, col: "#15415C" },
+      { label: "ipTM (↑)", val: c.metrics.ipTM.toFixed(3), rank: c.metric_ranks.ipTM, pct: scalePct(c.metrics.ipTM, 1.0), max: "1.0", col: "#15415C" },
+      { label: "D_APEX (↓)", val: `${c.metrics.D_APEX.toFixed(2)} Å`, rank: c.metric_ranks.D_APEX, pct: scalePct(c.metrics.D_APEX, 138), max: "138 Å", col: "#C45B47" },
+      { label: "σ_θ ROT (↓)", val: `${c.metrics.SD_THETA_ROT.toFixed(2)}°`, rank: c.metric_ranks.SD_THETA_ROT, pct: scalePct(c.metrics.SD_THETA_ROT, 63), max: "63°", col: "#C45B47" },
+      { label: "S_PROTO (↓)", val: `${c.metrics.S_PROTO.toFixed(3)} Å`, rank: c.metric_ranks.S_PROTO, pct: scalePct(c.metrics.S_PROTO, 6.2), max: "6.2 Å", col: "#C45B47" },
+      { label: "Σ_CONTACTS (↑)", val: c.metrics.Sum_CONTACTS.toFixed(1), rank: c.metric_ranks.Sum_CONTACTS, pct: scalePct(c.metrics.Sum_CONTACTS, 400), max: "400", col: "#15415C" },
+      { label: "BSA_INTER-PROTO (↑)", val: `${c.metrics.BSA_INT_PROTO.toFixed(0)} Å²`, rank: c.metric_ranks.BSA_INT_PROTO, pct: scalePct(c.metrics.BSA_INT_PROTO, 3500), max: "3500 Å²", col: "#15415C" },
     ];
 
     host.innerHTML =
@@ -234,7 +235,7 @@
           (r) => `
       <div class="metric-row">
         <span class="m-name">${r.label}</span>
-        <div class="m-bar-bg"><div class="m-bar-fill" style="width:${Math.max(3, r.pct).toFixed(1)}%;background:${r.col}"></div></div>
+        <div class="m-bar-bg" title="Scaled to 0–${r.max}"><div class="m-bar-fill" style="width:${r.pct.toFixed(1)}%;background:${r.col}"></div></div>
         <span class="m-val">${r.val}</span>
         <span class="m-rank">#${Number.isInteger(r.rank) ? r.rank : r.rank.toFixed(1)}</span>
       </div>`
