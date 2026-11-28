@@ -62,6 +62,10 @@
       ["Other", `Other (${oc.Other || 47})`, cols.Other],
       ["Mixed", "Mixed clades", cols.Mixed],
     ];
+    const symTri = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><polygon points="1,1.5 9,1.5 5,8.8" fill="${CD_DV_COL}"/></svg>`;
+    const symAuto = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="${CD_AUTO_COL}"/></svg>`;
+    const symNocd = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.1" fill="#FFFFFF" stroke="${NOCD_COL}" stroke-width="1.4"/></svg>`;
+
     leg.innerHTML =
       `<strong>Plant order (branch color):</strong>` +
       items
@@ -69,7 +73,11 @@
           ([, lbl, col]) =>
             `<span class="leg-item"><i class="sw-line" style="background:${col}"></i>${lbl}</span>`
         )
-        .join("");
+        .join("") +
+      `<span class="leg-item" style="margin-left:auto"><strong>Cell death:</strong></span>` +
+      `<span class="leg-item">${symTri}DV-dependent (8)</span>` +
+      `<span class="leg-item">${symAuto}Autoactive (3)</span>` +
+      `<span class="leg-item">${symNocd}No cell death (23)</span>`;
   }
 
   function render() {

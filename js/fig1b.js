@@ -144,7 +144,7 @@
       svg.appendChild(el("text", { x: x0 - 10, y: ySolo + 4, "text-anchor": "end", "font-size": 10.5, "font-weight": "700", fill: COLORS.SOLO1 }, "SOLO1 clade"));
       svg.appendChild(el("text", { x: x0 - 10, y: yScr + 4, "text-anchor": "end", "font-size": 10.5, "font-weight": "600", fill: "#4B5563" }, "In planta screen"));
       svg.appendChild(el("text", { x: x1 + 10, y: ySolo + 4, "font-size": 10.5, "font-weight": "700", fill: COLORS.SOLO1 }, "SOLO1 (6)"));
-      svg.appendChild(el("text", { x: x1 + 10, y: yScr + 4, "font-size": 10.5, fill: "#4B5563" }, "DV / Auto / No CD"));
+      svg.appendChild(el("text", { x: x1 + 10, y: yScr + 4, "font-size": 10.5, fill: "#4B5563" }, "Screened (38)"));
 
       for (const c of subset) {
         const cx = rankToX(c.rank);
@@ -235,6 +235,29 @@
     host.innerHTML = "";
     host.appendChild(svg);
     updateSelectionHighlight();
+    renderLegend();
+  }
+
+  function renderLegend() {
+    const leg = document.getElementById("fig1b-legend");
+    if (!leg) return;
+    leg.hidden = !overlayHits;
+    leg.style.display = overlayHits ? "" : "none";
+    if (!overlayHits) return;
+
+    const dvCount = allCandidates.filter((c) => c.screening_class === "DV-dependent cell death").length;
+    const autoCount = allCandidates.filter((c) => c.screening_class === "Autoactive").length;
+    const nocdCount = allCandidates.filter((c) => c.screening_class === "No cell death").length;
+
+    const symTri = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><polygon points="1,1.5 9,1.5 5,8.8" fill="${COLORS.DV}"/></svg>`;
+    const symAuto = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="${COLORS.AUTO}"/></svg>`;
+    const symNocd = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.1" fill="#FFFFFF" stroke="${COLORS.NOCD}" stroke-width="1.4"/></svg>`;
+
+    leg.innerHTML =
+      `<strong>In planta screen:</strong>` +
+      `<span class="leg-item">${symTri}DV-dependent cell death (${dvCount})</span>` +
+      `<span class="leg-item">${symAuto}Autoactive (${autoCount})</span>` +
+      `<span class="leg-item">${symNocd}No cell death (${nocdCount})</span>`;
   }
 
   function updateSelectionHighlight() {
