@@ -9,22 +9,68 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261127o">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261127o">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261127o">
-  <link rel="stylesheet" href="css/style.css?v=20261128b">
+  <link rel="stylesheet" href="css/style.css?v=20261128c">
 </head>
 <body>
   <header class="masthead">
     <div class="container masthead-inner">
-      <div class="masthead-title-block">
-        <h1>SOLO1 Structural Screening Atlas</h1>
-        <p class="subtitle">Single-gene immune receptors confer made-to-order plant disease resistance</p>
+      <div class="masthead-top">
+        <div class="masthead-title-row">
+          <h1>SOLO1 Structural Screening Atlas</h1>
+          <span class="release-pill">Dataset release: 2026-11-28</span>
+        </div>
+        <div class="masthead-links">
+          <button type="button" class="masthead-cite-btn" id="btn-toggle-cite" aria-expanded="false" aria-controls="cite-drawer">Cite</button>
+          <button type="button" class="masthead-about-btn" id="btn-toggle-about" aria-expanded="false" aria-controls="about-drawer">About</button>
+          <!-- Add <a class="ext-link" href="https://doi.org/..." target="_blank" rel="noopener">Preprint ↗</a> when bioRxiv is live -->
+          <a class="ext-link" href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo DOI ↗</a>
+          <a class="ext-link" href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
       </div>
-      <div class="masthead-links">
-        <button type="button" class="masthead-about-btn" id="btn-toggle-about" aria-expanded="false" aria-controls="about-drawer">About</button>
-        <a class="ext-link" href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="ext-link" href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo ↗</a>
+      <div class="masthead-citation">
+        <p class="citation-line">
+          <span class="citation-kicker">Companion to</span>
+          <em>Single-gene immune receptors confer made-to-order plant disease resistance</em> —
+          Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara* (The Sainsbury Laboratory).
+        </p>
+        <p class="citation-meta">
+          <span><strong>Preprint:</strong> bioRxiv (forthcoming)</span>
+          <span><strong>AF3 Dataset:</strong> <a href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">doi:10.5281/zenodo.24540207</a></span>
+          <span><strong>Code:</strong> <a href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">github.com/YuSugihara/SOLO1</a></span>
+        </p>
       </div>
     </div>
   </header>
+
+  <section class="about-drawer cite-drawer" id="cite-drawer" hidden aria-label="How to cite this atlas and study">
+    <div class="container about-inner">
+      <div class="about-head">
+        <strong>How to cite this atlas &amp; study</strong>
+        <button type="button" class="btn-ghost btn-xs" id="btn-close-cite">Close</button>
+      </div>
+      <div class="cite-grid">
+        <div class="cite-card">
+          <div class="cite-card-head">
+            <span>Reference</span>
+            <button type="button" class="btn-tool btn-xs" id="btn-copy-cite">Copy citation</button>
+          </div>
+          <pre class="cite-pre" id="cite-text-pre">Azcue JM, Posbeyikian A, Toghani A, Chiang B-J, Youles M, Lüdke D, Xi Y, Kamoun S*, Sugihara Y* (2026). Single-gene immune receptors confer made-to-order plant disease resistance. bioRxiv preprint (forthcoming). Atlas: https://yusugihara.github.io/SOLO1-atlas/ (dataset release: 2026-11-28) · AF3 dataset: https://doi.org/10.5281/zenodo.24540207</pre>
+        </div>
+        <div class="cite-card">
+          <div class="cite-card-head">
+            <span>BibTeX</span>
+            <button type="button" class="btn-tool btn-xs" id="btn-copy-bibtex">Copy BibTeX</button>
+          </div>
+          <pre class="cite-pre" id="cite-bib-pre">@article{azcue2026solo1,
+  title={Single-gene immune receptors confer made-to-order plant disease resistance},
+  author={Azcue, Juan Martin and Posbeyikian, Andres and Toghani, AmirAli and Chiang, Bing-Jen and Youles, Mark and L{\"u}dke, Daniel and Xi, Yuxuan and Kamoun, Sophien and Sugihara, Yu},
+  year={2026},
+  note={bioRxiv preprint (forthcoming); SOLO1 Structural Screening Atlas (dataset release: 2026-11-28): https://yusugihara.github.io/SOLO1-atlas/; AF3 dataset: https://doi.org/10.5281/zenodo.24540207}
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="about-drawer" id="about-drawer" hidden aria-label="About this atlas and discovery workflow">
     <div class="container about-inner">
@@ -349,7 +395,7 @@
         Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara* (The Sainsbury Laboratory).
       </p>
       <p class="footer-meta">
-        All 891 AlphaFold 3 structures are served losslessly from original predictions (<a href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo</a>;
+        Dataset release: 2026-11-28 · All 891 AlphaFold 3 structures are served losslessly from original predictions (<a href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">Zenodo</a>;
         <a href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">GitHub</a>).
       </p>
     </div>
@@ -364,6 +410,6 @@
   <script src="js/viewer3d.js?v=20261127r"></script>
   <script src="js/pae.js?v=20261127n"></script>
   <script src="js/table.js?v=20261127n"></script>
-  <script src="js/app.js?v=20261127u"></script>
+  <script src="js/app.js?v=20261128c"></script>
 </body>
 </html>

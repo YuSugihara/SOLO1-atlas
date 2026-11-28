@@ -60,14 +60,27 @@ html, body {
 .masthead {
   border-bottom: 1px solid var(--border);
   background: var(--bg);
-  padding: 12px 0;
+  padding: 10px 0 12px;
 }
 
 .masthead-inner {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.masthead-top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.masthead-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -79,17 +92,24 @@ html, body {
   line-height: 1.2;
 }
 
-.subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-muted);
+.release-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
 }
 
 .masthead-links {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -106,6 +126,23 @@ html, body {
 }
 .ext-link:hover { color: var(--navy); text-decoration: underline; }
 
+.masthead-cite-btn {
+  border: 1px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 3px;
+  padding: 2px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.masthead-cite-btn:hover,
+.masthead-cite-btn.is-open {
+  background: var(--navy);
+  color: #fff;
+}
+
 .masthead-about-btn {
   border: 0;
   background: transparent;
@@ -120,6 +157,83 @@ html, body {
 .masthead-about-btn.is-open {
   color: var(--navy);
   text-decoration: underline;
+}
+
+.masthead-citation {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: 0 4px 4px 0;
+  padding: 7px 12px;
+}
+
+.citation-line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.citation-kicker {
+  font-weight: 700;
+  color: var(--navy);
+  margin-right: 4px;
+}
+
+.citation-meta {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.citation-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.citation-meta a {
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 600;
+}
+.citation-meta a:hover { text-decoration: underline; }
+
+.cite-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cite-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+.cite-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cite-pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 /* Collapsible About + workflow drawer */
@@ -1316,6 +1430,10 @@ html, body {
   .info-col-main {
     margin-bottom: 0;
   }
+}
+
+@media (max-width: 820px) {
+  .cite-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 780px) {

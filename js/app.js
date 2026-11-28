@@ -608,14 +608,33 @@
     const aboutBtn = document.getElementById("btn-toggle-about");
     const aboutCloseBtn = document.getElementById("btn-close-about");
     const aboutDrawer = document.getElementById("about-drawer");
+    const citeBtn = document.getElementById("btn-toggle-cite");
+    const citeCloseBtn = document.getElementById("btn-close-cite");
+    const citeDrawer = document.getElementById("cite-drawer");
+
+    const setDrawerOpen = (drawer, btn, open) => {
+      if (!drawer || !btn) return;
+      drawer.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.classList.toggle("is-open", open);
+    };
+
     if (aboutBtn && aboutDrawer) {
-      const setAboutOpen = (open) => {
-        aboutDrawer.hidden = !open;
-        aboutBtn.setAttribute("aria-expanded", String(open));
-        aboutBtn.classList.toggle("is-open", open);
-      };
-      aboutBtn.addEventListener("click", () => setAboutOpen(aboutDrawer.hidden));
-      aboutCloseBtn?.addEventListener("click", () => setAboutOpen(false));
+      aboutBtn.addEventListener("click", () => {
+        const opening = aboutDrawer.hidden;
+        if (opening) setDrawerOpen(citeDrawer, citeBtn, false);
+        setDrawerOpen(aboutDrawer, aboutBtn, opening);
+      });
+      aboutCloseBtn?.addEventListener("click", () => setDrawerOpen(aboutDrawer, aboutBtn, false));
+    }
+
+    if (citeBtn && citeDrawer) {
+      citeBtn.addEventListener("click", () => {
+        const opening = citeDrawer.hidden;
+        if (opening) setDrawerOpen(aboutDrawer, aboutBtn, false);
+        setDrawerOpen(citeDrawer, citeBtn, opening);
+      });
+      citeCloseBtn?.addEventListener("click", () => setDrawerOpen(citeDrawer, citeBtn, false));
     }
 
     const seqDet = document.getElementById("seq-details");
@@ -626,18 +645,21 @@
       });
     }
 
-    document.getElementById("btn-copy-fasta")?.addEventListener("click", async () => {
-      const pre = document.getElementById("seq-pre");
-      if (!pre) return;
-      try {
-        await navigator.clipboard.writeText(pre.textContent);
-        const btn = document.getElementById("btn-copy-fasta");
-        if (btn) {
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = "Copy FASTA"; }, 1200);
-        }
-      } catch (_) {}
-    });
+    const bindCopyButton = (btnId, sourceId, idleLabel) => {
+      document.getElementById(btnId)?.addEventListener("click", async () => {
+        const src = document.getElementById(sourceId);
+        const btn = document.getElementById(btnId);
+        if (!src || !btn) return;
+        try {
+          await navigator.clipboard?.writeText(src.textContent);
+          btn.textContent = "Copied ✓";
+          setTimeout(() => { btn.textContent = idleLabel; }, 1200);
+        } catch (_) {}
+      });
+    };
+    bindCopyButton("btn-copy-fasta", "seq-pre", "Copy FASTA");
+    bindCopyButton("btn-copy-cite", "cite-text-pre", "Copy citation");
+    bindCopyButton("btn-copy-bibtex", "cite-bib-pre", "Copy BibTeX");
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
