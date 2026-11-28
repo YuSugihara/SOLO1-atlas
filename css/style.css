@@ -1391,18 +1391,6 @@ html, body {
 .chart-tooltip .tt-title { font-weight: 700; margin-bottom: 4px; }
 .chart-tooltip .tt-mono { font-family: var(--font-mono); font-size: 11px; color: #cbd5e1; }
 
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  padding: 16px 0 24px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-.site-footer p { margin: 4px 0; }
-.site-footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
-.site-footer a:hover { text-decoration: underline; }
-
 .mobile-only { display: none; }
 
 /* Responsive Breakpoints */
