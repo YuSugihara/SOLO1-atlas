@@ -67,6 +67,7 @@
     const symNocd = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.1" fill="#FFFFFF" stroke="${NOCD_COL}" stroke-width="1.4"/></svg>`;
 
     leg.innerHTML =
+      `<span class="leg-group">` +
       `<strong>Plant order (branch color):</strong>` +
       items
         .map(
@@ -74,10 +75,13 @@
             `<span class="leg-item"><i class="sw-line" style="background:${col}"></i>${lbl}</span>`
         )
         .join("") +
-      `<span class="leg-item" style="margin-left:auto"><strong>Cell death:</strong></span>` +
+      `</span>` +
+      `<span class="leg-group">` +
+      `<strong>Cell death:</strong>` +
       `<span class="leg-item">${symTri}DV-dependent (8)</span>` +
       `<span class="leg-item">${symAuto}Autoactive (3)</span>` +
-      `<span class="leg-item">${symNocd}No cell death (23)</span>`;
+      `<span class="leg-item">${symNocd}No cell death (23)</span>` +
+      `</span>`;
   }
 
   function render() {

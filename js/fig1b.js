@@ -254,10 +254,12 @@
     const symNocd = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.1" fill="#FFFFFF" stroke="${COLORS.NOCD}" stroke-width="1.4"/></svg>`;
 
     leg.innerHTML =
+      `<span class="leg-group">` +
       `<strong>In planta screen:</strong>` +
       `<span class="leg-item">${symTri}DV-dependent cell death (${dvCount})</span>` +
       `<span class="leg-item">${symAuto}Autoactive (${autoCount})</span>` +
-      `<span class="leg-item">${symNocd}No cell death (${nocdCount})</span>`;
+      `<span class="leg-item">${symNocd}No cell death (${nocdCount})</span>` +
+      `</span>`;
   }
 
   function updateSelectionHighlight() {
