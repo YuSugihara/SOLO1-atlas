@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>SOLO1 Structural Screening Atlas — AlphaFold 3 Resistosome &amp; Phylogeny Explorer</title>
   <meta name="description" content="Interactive companion to the SOLO1 study: AlphaFold 3 hexamer predictions (891 models across 3 seeds), structural ranking (Fig. 1B–C), and NB-ARC phylogeny (Fig. S2 / Fig. 2A) of 296 plant NLR-IDs and NbNRC2a.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f6f8fa">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261127o">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261127o">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261127o">
-  <link rel="stylesheet" href="css/style.css?v=20261128d">
+  <link rel="stylesheet" href="css/style.css?v=20261130a">
 </head>
 <body>
   <header class="masthead">
@@ -31,12 +31,12 @@
         <p class="citation-line">
           <span class="citation-kicker">Companion to</span>
           <em>Single-gene immune receptors confer made-to-order plant disease resistance</em> —
-          Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara* (The Sainsbury Laboratory).
+          Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara*.
         </p>
         <p class="citation-meta">
+          <span><strong>Affiliation:</strong> The Sainsbury Laboratory</span>
           <span><strong>Preprint:</strong> bioRxiv (forthcoming)</span>
-          <span><strong>AF3 Dataset:</strong> <a href="https://doi.org/10.5281/zenodo.24540207" target="_blank" rel="noopener">doi:10.5281/zenodo.24540207</a></span>
-          <span><strong>Code:</strong> <a href="https://github.com/YuSugihara/SOLO1" target="_blank" rel="noopener">github.com/YuSugihara/SOLO1</a></span>
+          <span><strong>AF3 Dataset:</strong> 891 hexamer models (3 seeds)</span>
         </p>
       </div>
     </div>
@@ -236,7 +236,7 @@
       </div>
     </section>
 
-    <!-- Persistent Fig. 1C-Style Candidate Inspector -->
+    <!-- Spacious 2x2 Card Candidate Inspector -->
     <section class="inspector" id="inspector" aria-label="Selected protein structure and score inspector">
       <div class="inspector-header" id="inspector-header">
         <div class="inspector-id-group">
@@ -259,7 +259,7 @@
       </div>
 
       <div class="inspector-grid">
-        <!-- Column 1: Interactive 3D Hexamer -->
+        <!-- Card 1: Interactive 3D Hexamer -->
         <div class="ins-col ins-col-3d">
           <div class="col-header">
             <h3>3D Hexamer (AlphaFold 3)</h3>
@@ -309,7 +309,7 @@
           </div>
         </div>
 
-        <!-- Column 2: AF3 Triplicate & PAE Matrix -->
+        <!-- Card 2: AF3 Triplicate & PAE Matrix -->
         <div class="ins-col ins-col-pae">
           <div class="col-header">
             <h3>AF3 Triplicate &amp; PAE Matrix</h3>
@@ -345,7 +345,7 @@
           <div class="seed-thumbs" id="seed-thumbs" role="tablist" aria-label="AlphaFold 3 triplicate replicates"></div>
         </div>
 
-        <!-- Column 3: Structural Metrics, Domain Architecture & Screening -->
+        <!-- Card 3: Structural Metrics, Domain Architecture & Screening -->
         <div class="ins-col ins-col-info">
           <div class="col-header">
             <h3>Metrics, Domains &amp; Screen</h3>
@@ -366,7 +366,7 @@
 
           <div class="info-col-side">
             <div class="info-block" id="screening-block">
-              <div class="block-label">In planta screening in <em>N. benthamiana</em></div>
+              <div class="block-label"><em>In planta</em> screening in <em>N. benthamiana</em></div>
               <div id="screening-content"></div>
             </div>
 
