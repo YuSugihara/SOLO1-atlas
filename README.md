@@ -1,7 +1,6 @@
 # SOLO1 Structural Screening Atlas
 
-**Live Atlas:** https://yusugihara.github.io/SOLO1-atlas/  
-**Preprint:** [bioRxiv doi:10.64898/2026.12.01.770624](https://doi.org/10.64898/2026.12.01.770624)
+**Live Atlas:** https://yusugihara.github.io/SOLO1-atlas/
 
 [![SOLO1 Structural Screening Atlas demo](assets/demo.gif)](https://yusugihara.github.io/SOLO1-atlas/)
 
