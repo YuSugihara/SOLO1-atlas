@@ -117,8 +117,21 @@ html, body {
 .masthead-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 10px 16px;
   flex-wrap: wrap;
+}
+
+.masthead-drawer-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.masthead-sep {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: var(--border);
 }
 
 .ext-link {
@@ -134,38 +147,33 @@ html, body {
 }
 .ext-link:hover { color: var(--navy); text-decoration: underline; }
 
-.masthead-cite-btn {
-  border: 1px solid var(--navy);
-  background: #fff;
-  color: var(--navy);
+.masthead-cite-btn,
+.masthead-about-btn {
+  border: 1px solid #cbd5e1;
+  background: var(--bg);
+  color: var(--ink);
   border-radius: var(--radius-sm);
-  padding: 6px 14px;
+  padding: 4px 11px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 .masthead-cite-btn:hover,
-.masthead-cite-btn.is-open {
+.masthead-about-btn:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: var(--surface);
+  text-decoration: none;
+}
+.masthead-cite-btn.is-open,
+.masthead-about-btn.is-open {
+  border-color: var(--navy);
   background: var(--navy);
   color: #fff;
-}
-
-.masthead-about-btn {
-  border: 0;
-  background: transparent;
-  padding: 4px 2px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  cursor: pointer;
-}
-.masthead-about-btn:hover,
-.masthead-about-btn.is-open {
-  color: var(--navy);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .masthead-citation {
@@ -1514,6 +1522,7 @@ html, body {
   .container { padding: 0 16px; }
   .masthead { padding: 20px 0 18px; }
   .masthead h1 { font-size: 18px; }
+  .masthead-sep { display: none; }
   .main-content { padding-top: 20px; padding-bottom: 40px; }
   .mobile-only { display: inline-flex; }
   .pipeline-steps {
