@@ -10,6 +10,8 @@
   --border-strong: #111827;
 
   --navy: #15415c;
+  --link: #0f5a8a;
+  --link-hover: #0a3f63;
   --red-apex: #c45b47;
   --red-dv: #d0242a;
   --green-auto: #009e73;
@@ -187,8 +189,29 @@ html, body {
 
 .citation-kicker {
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
   margin-right: 6px;
+}
+
+.citation-title-link,
+.citation-meta a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 90, 138, 0.4);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.2px;
+  transition: color 0.12s, text-decoration-color 0.12s;
+}
+.citation-title-link em {
+  color: inherit;
+}
+.citation-meta a {
+  font-weight: 600;
+}
+.citation-title-link:hover,
+.citation-meta a:hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
 }
 
 .citation-meta {
@@ -204,13 +227,6 @@ html, body {
   color: var(--ink);
   font-weight: 600;
 }
-
-.citation-meta a {
-  color: var(--navy);
-  text-decoration: none;
-  font-weight: 600;
-}
-.citation-meta a:hover { text-decoration: underline; }
 
 .cite-grid {
   display: grid;
