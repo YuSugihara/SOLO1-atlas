@@ -1,12 +1,13 @@
 # SOLO1 Structural Screening Atlas
 
-**Live Atlas:** https://yusugihara.github.io/SOLO1-atlas/
+**Live Atlas:** https://yusugihara.github.io/SOLO1-atlas/  
+**Preprint:** [bioRxiv doi:10.64898/2026.12.01.770624](https://doi.org/10.64898/2026.12.01.770624)
 
 [![SOLO1 Structural Screening Atlas demo](assets/demo.gif)](https://yusugihara.github.io/SOLO1-atlas/)
 
 A 100% static, browser-based interactive website (HTML / CSS / JavaScript + WebGL via 3Dmol.js) for GitHub Pages. No server, Python, or installation is required by visitors — it runs directly in laptop and smartphone browsers.
 
-Companion to **Single-gene immune receptors confer made-to-order plant disease resistance** (The Sainsbury Laboratory) by Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara*.
+Companion to **[Single-gene immune receptors confer made-to-order plant disease resistance](https://doi.org/10.64898/2026.12.01.770624)** (*bioRxiv*, 2026; The Sainsbury Laboratory) by Juan Martin Azcue, Andres Posbeyikian, AmirAli Toghani, Bing-Jen Chiang, Mark Youles, Daniel Lüdke, Yuxuan Xi, Sophien Kamoun*, and Yu Sugihara*.
 
 ## Features
 
@@ -23,5 +24,6 @@ Companion to **Single-gene immune receptors confer made-to-order plant disease r
 
 ## Related Resources
 
+- Preprint: [bioRxiv doi:10.64898/2026.12.01.770624](https://doi.org/10.64898/2026.12.01.770624)
 - Analysis code & processed tables: [YuSugihara/SOLO1](https://github.com/YuSugihara/SOLO1)
 - Full AlphaFold 3 archive: [Zenodo doi:10.5281/zenodo.24540207](https://doi.org/10.5281/zenodo.24540207)
