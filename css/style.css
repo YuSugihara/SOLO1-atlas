@@ -117,21 +117,8 @@ html, body {
 .masthead-links {
   display: flex;
   align-items: center;
-  gap: 10px 16px;
+  gap: 18px;
   flex-wrap: wrap;
-}
-
-.masthead-drawer-btns {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.masthead-sep {
-  display: inline-block;
-  width: 1px;
-  height: 16px;
-  background: var(--border);
 }
 
 .ext-link {
@@ -149,31 +136,21 @@ html, body {
 
 .masthead-cite-btn,
 .masthead-about-btn {
-  border: 1px solid #cbd5e1;
-  background: var(--bg);
-  color: var(--ink);
-  border-radius: var(--radius-sm);
-  padding: 4px 11px;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.4;
+  color: var(--ink-muted);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 .masthead-cite-btn:hover,
-.masthead-about-btn:hover {
-  border-color: var(--navy);
-  color: var(--navy);
-  background: var(--surface);
-  text-decoration: none;
-}
 .masthead-cite-btn.is-open,
+.masthead-about-btn:hover,
 .masthead-about-btn.is-open {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: #fff;
-  text-decoration: none;
+  color: var(--navy);
+  text-decoration: underline;
 }
 
 .masthead-citation {
@@ -1522,7 +1499,6 @@ html, body {
   .container { padding: 0 16px; }
   .masthead { padding: 20px 0 18px; }
   .masthead h1 { font-size: 18px; }
-  .masthead-sep { display: none; }
   .main-content { padding-top: 20px; padding-bottom: 40px; }
   .mobile-only { display: inline-flex; }
   .pipeline-steps {
